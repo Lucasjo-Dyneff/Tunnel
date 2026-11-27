@@ -21,10 +21,14 @@ import type { Address } from "@/component/addressSelect/address.types";
 import Checkbox from "@/component/checkbox/checkbox";
 import Button from "@/component/button/button";
 import Bubble from "@/component/bubble/bubble";
+import { usePersistentData } from "@/provider/persistentData";
+import { useRouter } from "next/navigation";
 import "./housing.scss";
 
 export default function Housing() {
   const [rgbpd, setRgpd] = useState(false);
+  const router = useRouter();
+  const { update } = usePersistentData();
 
   // Adresse choisie dans la liste (null tant qu'aucune n'est sélectionnée)
   const [address, setAddress] = useState<Address | null>(null);
@@ -69,6 +73,11 @@ export default function Housing() {
 
     if (name === "pdl")
       setTypePdl(value.replace(/\D/g, "").length === 14 ? "success" : "info");
+  };
+
+  const handleNextPage = () => {
+    update({ firstName: form.firstName, lastName: form.lastName });
+    router.push("/offres");
   };
 
   return (
@@ -260,6 +269,7 @@ export default function Housing() {
               logo={ArrowRight}
               logo_direction="right"
               size="l"
+              onClick={handleNextPage}
               disabled={
                 energy === null ||
                 situation === null ||

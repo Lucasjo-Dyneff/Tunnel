@@ -1,6 +1,6 @@
 import { CSSProperties } from "react";
-import "./button.scss";
 import { LucideIcon } from "lucide-react";
+import "./button.scss";
 
 export default function Button({
   type,
@@ -14,6 +14,7 @@ export default function Button({
   className,
   style,
   id,
+  onClick,
 }: {
   type?: "button" | "reset" | "submit";
   size?: "s" | "m" | "l" | "xl";
@@ -27,12 +28,14 @@ export default function Button({
   className?: string;
   style?: CSSProperties;
   id?: string;
+  onClick?: React.MouseEventHandler<HTMLButtonElement>;
 }) {
   return (
     <button
       type={type}
       style={style}
       id={id}
+      onClick={onClick}
       className={`
         ${className}
         extranet-button
