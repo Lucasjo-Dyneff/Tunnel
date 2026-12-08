@@ -9,15 +9,19 @@ $input-padding-x: 14px;
 
   &-label {
     display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 0.75rem;
+    align-items: center;
+    gap: 0.25rem;
     color: $dyneff-text-ink;
     font-family: $font-sans;
     margin-bottom: 0.5rem;
     font-size: 0.875rem;
     font-weight: 700;
     line-height: 1.35;
+
+    &__required {
+      color: $dyneff-bg-error;
+      margin-top: 0.4rem;
+    }
   }
 
   &-wrapper {
@@ -84,6 +88,14 @@ $input-padding-x: 14px;
         &-xl {
           padding-left: 4rem;
         }
+
+        // Place pour l'endLogo (≤ 24px + gap) en plus de la pastille de succès
+        &-end {
+          padding-right: calc(
+            #{$input-padding-x} + var(--input-logo-success-size) + 24px + 0.5rem +
+              10px
+          );
+        }
       }
 
       &-success {
@@ -140,10 +152,23 @@ $input-padding-x: 14px;
     }
   }
 
-  &-logSuccess {
+  // Zone droite : icône décorative (endLogo) + pastille de succès
+  &-end {
     justify-self: end;
     align-self: center;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
     margin-right: $input-padding-x;
+    pointer-events: none;
+
+    &-logo {
+      color: $dyneff-bg-green;
+      flex-shrink: 0;
+    }
+  }
+
+  &-logSuccess {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -187,6 +212,47 @@ $input-padding-x: 14px;
       width: 42px;
       height: 42px;
     }
+  }
+
+  // --- DÉSACTIVÉ ---
+  // Le champ ne réagit plus : fond neutre, texte atténué, pas de focus ni de
+  // couleur d'état (success / error / info)
+  &__disabled {
+    cursor: not-allowed;
+  }
+
+  &__disabled &-label {
+    color: $dyneff-text-muted-light;
+  }
+
+  &__disabled &-wrapper-field,
+  &-wrapper-field:disabled {
+    border-color: $dyneff-disabled-line;
+    border-style: dashed;
+    background-color: $dyneff-disabled-bg;
+    color: $dyneff-text-muted-light;
+    -webkit-text-fill-color: $dyneff-text-muted-light; // sinon Safari applique sa propre teinte
+    box-shadow: none;
+    cursor: not-allowed;
+    opacity: 1;
+
+    &::placeholder {
+      color: $dyneff-text-muted-light;
+      -webkit-text-fill-color: $dyneff-text-muted-light;
+    }
+  }
+
+  &__disabled &-logo {
+    background-color: $dyneff-disabled-line;
+    color: $dyneff-text-muted;
+  }
+
+  &__disabled &-logSuccess {
+    background-color: $dyneff-text-muted-light;
+  }
+
+  &__disabled &-message {
+    color: $dyneff-text-muted-light;
   }
 
   &-message {
