@@ -34,6 +34,7 @@ export class AddressService {
         .map(({ geometry, properties }) => ({
           id: properties.id,
           label: properties.label,
+          housenumber: properties.housenumber ?? null,
           street: properties.name,
           postcode: properties.postcode,
           city: properties.city,

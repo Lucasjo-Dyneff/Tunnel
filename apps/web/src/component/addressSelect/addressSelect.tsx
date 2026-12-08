@@ -31,6 +31,7 @@ export default function AddressSelect({
   placeholder,
   size = "m",
   message,
+  required,
 }: {
   label: string;
   value: Address | null;
@@ -38,6 +39,7 @@ export default function AddressSelect({
   placeholder?: string;
   size?: "s" | "m" | "l" | "xl";
   message?: string;
+  required?: boolean;
 }) {
   const id = useId();
   const listId = `${id}-list`;
@@ -46,6 +48,8 @@ export default function AddressSelect({
   const [search, setSearch] = useState<Search | null>(null);
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
+  // Adresse choisie sans numéro de voie : refusée tant qu'il n'est pas ajouté
+  const [missingNumber, setMissingNumber] = useState(false);
 
   const q = query.trim();
   // On ne cherche que si l'adresse n'est pas encore choisie et assez longue
@@ -99,8 +103,19 @@ export default function AddressSelect({
   }, [q, searchable]);
 
   const select = (address: Address) => {
-    setQuery(address.label);
     setOpen(false);
+
+    // Voie sans numéro (« Rue des Oliviers ») : on garde la voie dans le champ
+    // pour que l'utilisateur n'ait plus qu'à taper le numéro devant
+    if (!address.housenumber) {
+      setQuery(`${address.street} ${address.postcode} ${address.city}`);
+      setMissingNumber(true);
+      onChange(null);
+      return;
+    }
+
+    setQuery(address.label);
+    setMissingNumber(false);
     onChange(address);
   };
 
@@ -121,14 +136,18 @@ export default function AddressSelect({
     }
   };
 
-  const type = failed ? "error" : value ? "success" : "info";
-  const hint = error ?? message;
+  const numberError = missingNumber
+    ? "Indiquez le numéro de la voie, ex : 12 rue des Oliviers."
+    : null;
+  const status = failed || numberError ? "error" : value ? "success" : "info";
+  const hint = error ?? numberError ?? message;
   const showList = open && searchable;
 
   return (
     <div className="extranet-input extranet-address">
       <label htmlFor={id} className="extranet-input-label">
         {label}
+        {required && <span className="extranet-input-label__required">*</span>}
       </label>
 
       <div className={`extranet-input-wrapper extranet-input-wrapper-${size}`}>
@@ -155,25 +174,30 @@ export default function AddressSelect({
           data-bwignore
           data-form-type="other"
           spellCheck={false}
+          required={required}
           value={query}
           placeholder={placeholder}
           onChange={(event) => {
             setQuery(event.target.value);
             setOpen(true);
             setActiveIndex(-1);
+            setMissingNumber(false);
             // L'adresse est modifiée à la main : plus de sélection valide
             if (value) onChange(null);
           }}
           onFocus={() => setOpen(true)}
           onBlur={() => setOpen(false)}
           onKeyDown={handleKeyDown}
-          className={`extranet-input-wrapper-field extranet-input-wrapper-field-${type} extranet-input-wrapper-field-padding-${size} extranet-input-wrapper-field-${size}`}
+          className={`extranet-input-wrapper-field extranet-input-wrapper-field-${status} extranet-input-wrapper-field-padding-${size} extranet-input-wrapper-field-${size}`}
         />
 
-        {type === "success" && (
-          <span className="extranet-input-logSuccess" aria-hidden>
-            <Check size="72%" />
-          </span>
+        {status === "success" && (
+          // Même zone droite que <Input> : pastille centrée verticalement
+          <div className="extranet-input-end" aria-hidden>
+            <span className="extranet-input-logSuccess">
+              <Check size="72%" />
+            </span>
+          </div>
         )}
 
         {loading && (
@@ -209,6 +233,11 @@ export default function AddressSelect({
                   </span>
                   <span className="extranet-address-option__city">
                     {address.postcode} {address.city}
+                    {!address.housenumber && (
+                      <span className="extranet-address-option__missing">
+                        {" "}· numéro à préciser
+                      </span>
+                    )}
                   </span>
                 </span>
               </li>
@@ -236,9 +265,9 @@ export default function AddressSelect({
 
       {hint && (
         <p
-          className={`extranet-input-message extranet-input-message-${type} extranet-input-message-${size}`}
+          className={`extranet-input-message extranet-input-message-${status} extranet-input-message-${size}`}
         >
-          {failed ? <CircleAlert size="1em" /> : <Info size="1em" />}
+          {status === "error" ? <CircleAlert size="1em" /> : <Info size="1em" />}
           {hint}
         </p>
       )}

@@ -11,7 +11,16 @@ const feature = (
   city = 'Montpellier',
 ) => ({
   geometry: { coordinates: [3.87, 43.61] },
-  properties: { type, id, name, label, postcode, city },
+  properties: {
+    type,
+    id,
+    name,
+    label,
+    postcode,
+    city,
+    // la BAN ne fournit le numéro que pour les adresses précises
+    ...(type === 'housenumber' && { housenumber: name.split(' ')[0] }),
+  },
 });
 
 function makeService(features: unknown[]) {
@@ -37,6 +46,7 @@ describe('AddressService', () => {
       {
         id: '34172_1234_00012',
         label: '12 Rue des Oliviers 34000 Montpellier',
+        housenumber: '12',
         street: '12 Rue des Oliviers',
         postcode: '34000',
         city: 'Montpellier',
@@ -69,6 +79,8 @@ describe('AddressService', () => {
       'Rue des Oliviers',
       'La Bastide',
     ]);
+    // pas de numéro précis : le front doit pouvoir le détecter
+    expect(results.map((a) => a.housenumber)).toEqual([null, null]);
   });
 
   it('demande quelques résultats en plus mais renvoie au plus `limit`', async () => {

@@ -73,6 +73,12 @@
       font-family: $font-inter;
       font-size: 0.8125rem;
     }
+
+    // Voie sans numéro : sélectionnable, mais il faudra ajouter le numéro
+    &__missing {
+      color: $dyneff-text-orange;
+      font-weight: 600;
+    }
   }
 
   &-empty {
