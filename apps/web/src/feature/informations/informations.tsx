@@ -16,6 +16,7 @@ import type { Address } from "@/component/addressSelect/address.types";
 import { usePersistentData } from "@/provider/persistentData";
 import Button from "@/component/button/button";
 import Bubble from "@/component/bubble/bubble";
+import { useRouter } from "next/navigation";
 import "./informations.scss";
 
 // Date du jour au format attendu par <input type="date"> (AAAA-MM-JJ), en heure locale
@@ -77,27 +78,28 @@ function isIbanValid(iban: string) {
 }
 
 export default function InformationsFeature() {
-  const [coHolder, setCoHolder] = useState(false);
-  const [sameAdress, setSameAdress] = useState(false);
-  const [dateMonth, setDateMonth] = useState<"5" | "15" | null>(null);
+  const { data } = usePersistentData();
+  const { update } = usePersistentData();
+
+  // Case « Identique à l'adresse du compteur » :
+  // - première visite (ni adresse de facturation ni IBAN) → décochée
+  // - adresse de facturation déjà renseignée → décochée (on la réaffiche)
+  // - sinon (formulaire déjà validé sans adresse propre) → cochée
+  const hasBilling = (data.billing_address?.label.length ?? 0) > 0;
+  const hasIban = data.iban.length > 0;
+  const [sameAdress, setSameAdress] = useState(
+    (!hasBilling && !hasIban) || hasBilling ? false : true,
+  );
+
+  // Co-titulaire sauvegardé → case cochée et champs remplis
+  const [coHolder, setCoHolder] = useState(data.firstName_holder !== "");
+  const [dateMonth, setDateMonth] = useState<"5" | "15" | null>(
+    data.withholding,
+  );
   const [demand, setDemand] = useState(false);
   const minDate = useToday();
-  const [pickedDate, setStartDate] = useState<string | null>(null);
-  const startDate = pickedDate ?? minDate;
-  const startDateError = !minDate
-    ? undefined
-    : !startDate
-      ? "Indiquez une date de début."
-      : startDate < minDate
-        ? "La date ne peut pas être antérieure à aujourd'hui."
-        : undefined;
-  const { data } = usePersistentData();
+  const router = useRouter();
 
-  // Adresse de facturation choisie dans la liste (null tant qu'aucune ne l'est)
-  const [billingAddress, setBillingAddress] = useState<Address | null>(null);
-
-  // Case « Identique » : on reprend l'adresse du compteur (page Logement)
-  const meterAddress = data.address?.label ?? "";
   // Adresse enregistrée avant l'obligation du numéro : on la refuse aussi
   const meterError = !data.address
     ? "Aucune adresse de compteur enregistrée, décochez pour la saisir."
@@ -105,19 +107,20 @@ export default function InformationsFeature() {
       ? "L'adresse du compteur n'a pas de numéro de voie, décochez pour la saisir."
       : undefined;
 
-  // Adresse de facturation valide (= "success" d'AddressSelect) :
-  // AddressSelect n'appelle onChange avec une adresse que si elle a été
-  // choisie dans la liste ET a un numéro de voie, sinon il renvoie null.
-  // Case « Identique » cochée → c'est l'adresse du compteur qui compte.
-  const billingValid = sameAdress ? !meterError : billingAddress !== null;
-
   const [form, setForm] = useState({
-    email: "",
-    phone: "",
-    iban: "",
-    coFirstName: "",
-    coLastName: "",
+    email: data.email ?? "",
+    phone: data.phone ?? "",
+    startDate: data.start_contract ?? "",
+    iban: data.iban ?? "",
+    coFirstName: data.firstName_holder ?? "",
+    coLastName: data.lastName_holder ?? "",
+    billingAdress: data.billing_address ?? null,
   });
+
+  const startDateError =
+    minDate && form.startDate && form.startDate < minDate
+      ? "La date ne peut pas être antérieure à aujourd'hui."
+      : undefined;
 
   const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
     const { name, value } = event.target;
@@ -128,9 +131,36 @@ export default function InformationsFeature() {
           ? formatIban(value)
           : name === "email"
             ? value.trim()
-            : value; // prénom / nom : on garde les espaces (« Jean Pierre »)
+            : value;
     setForm((prev) => ({ ...prev, [name]: formatted }));
   };
+
+  // AddressSelect renvoie l'adresse choisie (ou null), pas un événement d'input
+  const handleBillingAddressChange = (billingAdress: Address | null) =>
+    setForm((prev) => ({ ...prev, billingAdress }));
+
+  // Décocher le co-titulaire efface aussi ses nom / prénom saisis.
+  // Sinon ils restent dans `form` : Next garde la page en mémoire entre deux
+  // navigations (cacheComponents → <Activity>), et recocher les réaffichait
+  // alors qu'ils avaient été vidés dans la sauvegarde.
+  // Même principe : cocher « Identique » efface l'adresse saisie à la main,
+  // décocher fera repartir d'un champ vide
+  const handleSameAddressChange = (checked: boolean) => {
+    setSameAdress(checked);
+    if (checked) setForm((prev) => ({ ...prev, billingAdress: null }));
+  };
+
+  const handleCoHolderChange = (checked: boolean) => {
+    setCoHolder(checked);
+    if (!checked)
+      setForm((prev) => ({ ...prev, coFirstName: "", coLastName: "" }));
+  };
+
+  // Adresse de facturation valide (= "success" d'AddressSelect) :
+  // AddressSelect n'appelle onChange avec une adresse que si elle a été
+  // choisie dans la liste ET a un numéro de voie, sinon il renvoie null.
+  // Case « Identique » cochée → c'est l'adresse du compteur qui compte.
+  const billingValid = sameAdress ? !meterError : form.billingAdress !== null;
 
   // Validité calculée à chaque rendu : pas besoin de state en plus
   const emailValid = EMAIL_REGEX.test(form.email);
@@ -144,16 +174,35 @@ export default function InformationsFeature() {
   const statusOf = (value: string, valid: boolean, complete: boolean) =>
     valid ? "success" : value && complete ? "error" : "info";
 
+  const handleSubmit = () => {
+    update({
+      email: form.email,
+      phone: form.phone,
+      iban: form.iban,
+      iban_fr: form.iban.slice(0, 4),
+      iban_last: form.iban.replace(/\s/g, "").slice(-4),
+      withholding: dateMonth,
+      firstName_holder: coHolder ? form.coFirstName : "",
+      lastName_holder: coHolder ? form.coLastName : "",
+      start_contract: form.startDate,
+      billing_address: sameAdress ? data.address : form.billingAdress,
+    });
+
+    router.push("/signature");
+  };
+
   const emailStatus = statusOf(
     form.email,
     emailValid,
     form.email.includes("."),
   );
+
   const phoneStatus = statusOf(
     form.phone,
     phoneValid,
     form.phone.replace(/\s/g, "").length === 10,
   );
+
   const ibanStatus = statusOf(
     form.iban,
     ibanValid,
@@ -231,7 +280,7 @@ export default function InformationsFeature() {
 
           <Checkbox
             label="Ajouter un co-titulaire (facultatif)"
-            onChange={setCoHolder}
+            onChange={handleCoHolderChange}
             checked={coHolder}
           />
 
@@ -271,13 +320,13 @@ export default function InformationsFeature() {
             label="Identique à l'adresse du compteur"
             style={{ marginBottom: "1rem" }}
             checked={sameAdress}
-            onChange={setSameAdress}
+            onChange={handleSameAddressChange}
           />
 
           {sameAdress ? (
             <Input
               label="Adresse"
-              value={meterAddress}
+              value={data.address?.label ?? ""}
               message={meterError}
               logo={MapPin}
               disabled
@@ -289,8 +338,8 @@ export default function InformationsFeature() {
               size="s"
               placeholder="12 rue des Oliviers, 34000 Montpellier"
               message="Première date disponible : J+5."
-              value={billingAddress}
-              onChange={setBillingAddress}
+              value={form.billingAdress}
+              onChange={handleBillingAddressChange}
               required
             />
           )}
@@ -308,9 +357,10 @@ export default function InformationsFeature() {
             label="Date souhaitée"
             type="date"
             className="app-informations-main-container-date"
-            value={startDate}
+            name="startDate"
+            value={form.startDate}
             min={minDate}
-            onChange={(e) => setStartDate(e.target.value)}
+            onChange={handleChange}
             status={startDateError ? "error" : "info"}
             message={startDateError}
             required
@@ -412,6 +462,7 @@ export default function InformationsFeature() {
               size="m"
               logo={ArrowRight}
               logo_direction="right"
+              onClick={handleSubmit}
               disabled={
                 !data.firstName ||
                 !data.lastName ||
@@ -420,8 +471,8 @@ export default function InformationsFeature() {
                 !(ibanStatus === "success") ||
                 !billingValid ||
                 !dateMonth ||
-                !startDate ||
-                startDate < minDate ||
+                !form.startDate ||
+                form.startDate < minDate ||
                 (coHolder && (!coFirstNameValid || !coLastNameValid))
               }
             />
@@ -462,7 +513,7 @@ export default function InformationsFeature() {
             </div>
             <div>
               <dt className="dyneff-h6">Début du contrat</dt>
-              <dd className="dyneff-p-s">{formatDate(startDate)}</dd>
+              <dd className="dyneff-p-s">{formatDate(form.startDate)}</dd>
             </div>
           </dl>
         </div>
@@ -475,8 +526,8 @@ export default function InformationsFeature() {
           <p className="dyneff-p-xs" style={{ marginTop: "0.5rem" }}>
             {dateMonth && (
               <>
-                {formatDate(startDate)} · prélèvement le {dateMonth} · à titre
-                illustratif.
+                {formatDate(form.startDate)} · prélèvement le {dateMonth} · à
+                titre illustratif.
               </>
             )}
           </p>

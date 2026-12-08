@@ -12,6 +12,8 @@ import {
   Zap,
 } from "lucide-react";
 import Button from "@/component/button/button";
+import { usePersistentData } from "@/provider/persistentData";
+import { useRouter } from "next/navigation";
 import "./offer.scss";
 
 type Offer = Omit<OfferCardProps, "selected" | "onSelect"> & { id: string };
@@ -37,9 +39,30 @@ const offers: Offer[] = [
 ];
 
 export default function OfferFeature() {
-  const [selectedOffer, setSelectedOffer] = useState<string | null>(
-    () => offers.find((offer) => offer.recommended)?.id ?? null,
-  );
+  const { data } = usePersistentData();
+  const { update } = usePersistentData();
+  const router = useRouter();
+
+  // Choix fait sur cette page (null tant que l'utilisateur n'a pas cliqué)
+  const [pickedOffer, setSelectedOffer] = useState<string | null>(null);
+
+  // Offre affichée, par ordre de priorité :
+  // 1. celle choisie ici   2. celle sauvegardée (si elle existe toujours)
+  // 3. la recommandée      4. aucune
+  // Calculé à chaque rendu (pas dans useState) : après un F5 le provider ne
+  // charge le sessionStorage qu'après le premier rendu, la sauvegarde arrive donc
+  // un peu plus tard et doit quand même être prise en compte
+  const savedOffer = offers.find((offer) => offer.id === data.offer.id)?.id;
+  const recommendedOffer = offers.find((offer) => offer.recommended)?.id;
+  const selectedOffer = pickedOffer ?? savedOffer ?? recommendedOffer ?? null;
+
+  const handleSubmit = () => {
+    update({
+      offer: offers.find((offer) => offer.id === selectedOffer)!,
+    });
+
+    router.push("/informations");
+  };
 
   return (
     <div className="app-offer">
@@ -47,7 +70,8 @@ export default function OfferFeature() {
         <div>
           <h1 className="dyneff-h1">Votre offre personnalisée</h1>
           <p className="dyneff-subtitle-m">
-            Électricité · 6 kVA · Heures creuses · •••• •••• 8942
+            Électricité · 6 kVA · Heures creuses · •••• •••• ••
+            {data.pdl.slice(data.pdl.length - 5, data.pdl.length)}
           </p>
 
           <div className="app-offer-main-reliability">
@@ -193,6 +217,7 @@ export default function OfferFeature() {
           <span className="dyneff-p-s"> / mois</span>
           <p className="dyneff-p-xs">soit 1 277 € TTC / an estimés</p>
           <Button
+            onClick={handleSubmit}
             className="app-offer-info-container-btn"
             label="Je choisis cette offre"
             size="m"

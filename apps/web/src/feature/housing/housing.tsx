@@ -28,22 +28,19 @@ import "./housing.scss";
 export default function Housing() {
   const [rgbpd, setRgpd] = useState(false);
   const router = useRouter();
+  const { data } = usePersistentData();
   const { update } = usePersistentData();
 
   // Adresse choisie dans la liste (null tant qu'aucune n'est sélectionnée)
 
-  const [typeName, setTypeName] = useState<"info" | "success" | "error">(
-    "info",
+  const [situation, setSituation] = useState<"change" | "movedIn" | null>(
+    data.situation,
   );
-  const [typeLastName, setTypeLastName] = useState<
-    "info" | "success" | "error"
-  >("info");
-  const [typePdl, setTypePdl] = useState<"info" | "success" | "error">("info");
-
-  const [situation, setSituation] = useState<"change" | "movedIn" | null>(null);
-  const [estimate, setEstimate] = useState<"address" | "meter" | null>(null);
+  const [estimate, setEstimate] = useState<"address" | "meter" | null>(
+    data.consumption,
+  );
   const [energy, setEnergy] = useState<"electricity" | "gas" | "dual" | null>(
-    null,
+    data.energy ?? null,
   );
 
   const [form, setForm] = useState<{
@@ -52,10 +49,10 @@ export default function Housing() {
     address: Address | null;
     pdl: string;
   }>({
-    firstName: "",
-    lastName: "",
-    address: null,
-    pdl: "",
+    firstName: data.firstName || "",
+    lastName: data.lastName || "",
+    address: data.address || null,
+    pdl: data.pdl || "",
   });
 
   const formatPdl = (raw: string) =>
@@ -69,15 +66,6 @@ export default function Housing() {
     const value =
       name === "pdl" ? formatPdl(event.target.value) : event.target.value;
     setForm((prev) => ({ ...prev, [name]: value }));
-
-    if (name === "firstName")
-      setTypeName(value.length > 0 ? "success" : "info");
-
-    if (name === "lastName")
-      setTypeLastName(value.length > 0 ? "success" : "info");
-
-    if (name === "pdl")
-      setTypePdl(value.replace(/\D/g, "").length === 14 ? "success" : "info");
   };
 
   // AddressSelect renvoie l'adresse choisie (ou null), pas un événement d'input
@@ -89,7 +77,11 @@ export default function Housing() {
     update({
       firstName: form.firstName,
       lastName: form.lastName,
-      address: form.address,
+      address: estimate === "meter" ? null : form.address,
+      pdl: estimate === "address" ? "" : form.pdl,
+      situation,
+      consumption: estimate,
+      energy,
     });
     router.push("/offres");
   };
@@ -217,7 +209,9 @@ export default function Housing() {
                 message="14 chiffres, indiqués sur votre facture ou votre compteur."
                 logo={Gauge}
                 size="m"
-                status={typePdl}
+                status={
+                  form.pdl.replace(/\D/g, "").length === 14 ? "success" : "info"
+                }
                 placeholder="1234 5678 9012 34"
                 name="pdl"
                 value={form.pdl}
@@ -232,7 +226,7 @@ export default function Housing() {
                 <Input
                   label="Prénom"
                   size="m"
-                  status={typeName}
+                  status={form.firstName.length > 0 ? "success" : "info"}
                   placeholder="Jean"
                   name="firstName"
                   value={form.firstName}
@@ -241,7 +235,7 @@ export default function Housing() {
                 <Input
                   label="Nom"
                   size="m"
-                  status={typeLastName}
+                  status={form.lastName.length > 0 ? "success" : "info"}
                   placeholder="Martin"
                   name="lastName"
                   value={form.lastName}
@@ -288,11 +282,11 @@ export default function Housing() {
                 energy === null ||
                 situation === null ||
                 estimate === null ||
+                !(form.firstName.length > 0) ||
+                !(form.lastName.length > 0) ||
                 (estimate === "address"
                   ? form.address === null
-                  : typePdl !== "success") ||
-                typeName !== "success" ||
-                typeLastName !== "success" ||
+                  : form.pdl.replace(/\D/g, "").length !== 14) ||
                 !rgbpd
               }
             />
