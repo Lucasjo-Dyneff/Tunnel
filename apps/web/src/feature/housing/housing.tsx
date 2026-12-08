@@ -31,7 +31,6 @@ export default function Housing() {
   const { update } = usePersistentData();
 
   // Adresse choisie dans la liste (null tant qu'aucune n'est sélectionnée)
-  const [address, setAddress] = useState<Address | null>(null);
 
   const [typeName, setTypeName] = useState<"info" | "success" | "error">(
     "info",
@@ -47,9 +46,15 @@ export default function Housing() {
     null,
   );
 
-  const [form, setForm] = useState({
+  const [form, setForm] = useState<{
+    firstName: string;
+    lastName: string;
+    address: Address | null;
+    pdl: string;
+  }>({
     firstName: "",
     lastName: "",
+    address: null,
     pdl: "",
   });
 
@@ -75,8 +80,17 @@ export default function Housing() {
       setTypePdl(value.replace(/\D/g, "").length === 14 ? "success" : "info");
   };
 
+  // AddressSelect renvoie l'adresse choisie (ou null), pas un événement d'input
+  const handleAddressChange = (address: Address | null) => {
+    setForm((prev) => ({ ...prev, address }));
+  };
+
   const handleNextPage = () => {
-    update({ firstName: form.firstName, lastName: form.lastName });
+    update({
+      firstName: form.firstName,
+      lastName: form.lastName,
+      address: form.address,
+    });
     router.push("/offres");
   };
 
@@ -193,8 +207,8 @@ export default function Housing() {
               label="Adresse du logement"
               size="m"
               placeholder="12 rue des Oliviers, 34000 Montpellier"
-              value={address}
-              onChange={setAddress}
+              value={form.address}
+              onChange={handleAddressChange}
             />
           ) : (
             estimate === "meter" && (
@@ -203,7 +217,7 @@ export default function Housing() {
                 message="14 chiffres, indiqués sur votre facture ou votre compteur."
                 logo={Gauge}
                 size="m"
-                type={typePdl}
+                status={typePdl}
                 placeholder="1234 5678 9012 34"
                 name="pdl"
                 value={form.pdl}
@@ -218,7 +232,7 @@ export default function Housing() {
                 <Input
                   label="Prénom"
                   size="m"
-                  type={typeName}
+                  status={typeName}
                   placeholder="Jean"
                   name="firstName"
                   value={form.firstName}
@@ -227,7 +241,7 @@ export default function Housing() {
                 <Input
                   label="Nom"
                   size="m"
-                  type={typeLastName}
+                  status={typeLastName}
                   placeholder="Martin"
                   name="lastName"
                   value={form.lastName}
@@ -275,7 +289,7 @@ export default function Housing() {
                 situation === null ||
                 estimate === null ||
                 (estimate === "address"
-                  ? address === null
+                  ? form.address === null
                   : typePdl !== "success") ||
                 typeName !== "success" ||
                 typeLastName !== "success" ||
