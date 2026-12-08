@@ -1,0 +1,153 @@
+@use "abstracts" as *;
+
+.app-informations {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+
+  @include up(lg) {
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 1.75rem;
+  }
+
+  &-main {
+    padding: 1.25rem;
+
+    @include up(md) {
+      padding: 1.75rem;
+    }
+
+    border: 1px solid $dyneff-bg-line;
+    border-radius: 22px;
+    background-color: $dyneff-bg-surface;
+    width: 100%;
+
+    &__subtitle {
+      margin-bottom: 1.25rem;
+    }
+
+    &-container {
+      &:not(&:first-of-type) {
+        border-top: 1px solid $dyneff-bg-line;
+        margin-top: 1.5rem;
+        padding-top: 1.5rem;
+      }
+
+      &-date {
+        width: 100%;
+        padding-right: 1rem;
+      }
+
+      &-title {
+        display: flex;
+        align-items: center;
+        gap: 0.625rem;
+        margin-bottom: 0.75rem;
+
+        &-logo {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          width: 1.75rem;
+          height: 1.75rem;
+          background-color: $dyneff-bg-primary-soft;
+          color: $dyneff-bg-primary-deep;
+          border-radius: 0.75rem;
+        }
+      }
+
+      &-identity {
+        margin-bottom: 1rem;
+
+        &__input {
+          display: flex;
+          gap: 0.75rem;
+          margin-top: 1rem;
+        }
+      }
+
+      &-payment {
+        display: flex;
+        gap: 1.5rem;
+
+        &__date {
+          display: flex;
+          gap: 0.5rem;
+        }
+      }
+
+      &-warn {
+        margin-top: 0.25rem;
+      }
+
+      &-other {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border: 1px solid $dyneff-bg-line;
+        border-radius: 14px;
+        padding: 14px 16px;
+        margin-top: 0.75rem;
+      }
+
+      &-verification {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: 0.5rem;
+
+        &__text {
+          max-width: 24rem;
+        }
+      }
+    }
+  }
+
+  &-offer {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+
+    @include up(lg) {
+      position: sticky;
+      top: 7.5rem;
+      align-self: start;
+    }
+
+    &-container {
+      width: 100%;
+      padding: 1.25rem;
+      background-color: $dyneff-bg-surface;
+      border: 1px solid $dyneff-bg-line;
+      border-radius: 18px;
+
+      &__subtitle {
+        font-weight: 600;
+        margin-top: 0.25rem;
+      }
+
+      &__price {
+        margin-top: 0.75rem;
+        border-bottom: 1px solid $dyneff-bg-line;
+        padding-bottom: 1rem;
+        margin-bottom: 1rem;
+      }
+
+      &-description {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+
+        dt {
+          text-transform: uppercase;
+          font-weight: 600;
+        }
+
+        dd {
+          color: $dyneff-text-ink;
+          font-weight: 600;
+        }
+      }
+    }
+  }
+}

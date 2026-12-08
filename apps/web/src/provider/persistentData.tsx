@@ -1,13 +1,15 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState } from "react";
+import type { Address } from "@/component/addressSelect/address.types";
 
 type PersistentData = {
   firstName: string;
   lastName: string;
+  address: Address | null;
 };
 
-const empty: PersistentData = { firstName: "", lastName: "" };
+const empty: PersistentData = { firstName: "", lastName: "", address: null };
 
 const DataContext = createContext<{
   data: PersistentData;
@@ -23,7 +25,7 @@ export function PersistentProvider({
 
   useEffect(() => {
     const saved = sessionStorage.getItem("persistent");
-    if (saved) setData(JSON.parse(saved));
+    if (saved) setData({ ...empty, ...JSON.parse(saved) });
   }, []);
 
   const update = (patch: Partial<PersistentData>) =>
