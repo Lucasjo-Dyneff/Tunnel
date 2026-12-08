@@ -1,6 +1,6 @@
 "use client";
 
-import { ChangeEvent, ReactNode } from "react";
+import { ChangeEvent, CSSProperties, ReactNode } from "react";
 import { Check } from "lucide-react";
 import "./checkbox.scss";
 
@@ -9,6 +9,7 @@ export default function Checkbox({
   checked = false,
   onChange,
   className,
+  style,
   name,
   value,
   disabled,
@@ -18,6 +19,7 @@ export default function Checkbox({
   checked?: boolean;
   onChange?: (checked: boolean, event: ChangeEvent<HTMLInputElement>) => void;
   className?: string;
+  style?: CSSProperties;
   name?: string;
   value?: string;
   disabled?: boolean;
@@ -32,6 +34,7 @@ export default function Checkbox({
       ]
         .filter(Boolean)
         .join(" ")}
+      style={style}
     >
       <input
         type="checkbox"

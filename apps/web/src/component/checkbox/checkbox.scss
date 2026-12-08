@@ -1,6 +1,6 @@
 @use "abstracts" as *;
 
-$checkbox-size: 1.375rem;
+$checkbox-size: 1.25rem;
 
 .extranet-checkbox {
   position: relative;
@@ -8,6 +8,7 @@ $checkbox-size: 1.375rem;
   align-items: center;
   gap: 0.625rem;
   cursor: pointer;
+  user-select: none;
 
   &-input {
     position: absolute;
