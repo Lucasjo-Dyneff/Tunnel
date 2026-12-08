@@ -1,0 +1,40 @@
+@use "abstracts" as *;
+
+.extranet-otp {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.5rem;
+
+  &-digit {
+    width: 100%;
+    aspect-ratio: 1;
+    min-width: 0;
+    border: 1px solid $dyneff-bg-line;
+    border-radius: 0.75rem;
+    background-color: $dyneff-bg-surface;
+    color: $dyneff-text-ink;
+    font-family: $font-inter;
+    font-size: 1.25rem;
+    font-weight: 700;
+    text-align: center;
+    outline: none;
+    transition:
+      border-color 0.15s ease,
+      box-shadow 0.15s ease;
+
+    &:focus {
+      border-color: $dyneff-bg-primary;
+      box-shadow: 0 0 0 4px $dyneff-primary-12;
+    }
+
+    &__filled {
+      border-color: $dyneff-primary-line-strong;
+      background-color: $dyneff-bg-primary-tint;
+    }
+
+    &:disabled {
+      background-color: $dyneff-bg-cream;
+      cursor: not-allowed;
+    }
+  }
+}

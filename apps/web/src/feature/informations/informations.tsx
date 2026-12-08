@@ -15,8 +15,8 @@ import { ChangeEvent, useState, useSyncExternalStore } from "react";
 import type { Address } from "@/component/addressSelect/address.types";
 import { usePersistentData } from "@/provider/persistentData";
 import Button from "@/component/button/button";
+import StepSubmit from "@/component/stepSubmit/stepSubmit";
 import Bubble from "@/component/bubble/bubble";
-import { useRouter } from "next/navigation";
 import "./informations.scss";
 
 // Date du jour au format attendu par <input type="date"> (AAAA-MM-JJ), en heure locale
@@ -98,7 +98,6 @@ export default function InformationsFeature() {
   );
   const [demand, setDemand] = useState(false);
   const minDate = useToday();
-  const router = useRouter();
 
   // Adresse enregistrée avant l'obligation du numéro : on la refuse aussi
   const meterError = !data.address
@@ -187,8 +186,7 @@ export default function InformationsFeature() {
       start_contract: form.startDate,
       billing_address: sameAdress ? data.address : form.billingAdress,
     });
-
-    router.push("/signature");
+    // Navigation gérée par StepSubmit (étape suivante ou retour à la signature)
   };
 
   const emailStatus = statusOf(
@@ -457,12 +455,13 @@ export default function InformationsFeature() {
               Aucun prélèvement avant la mise en service. Vous recevez votre
               contrat par e-mail.
             </p>
-            <Button
+            <StepSubmit
               label="Vérifier mon contrat"
               size="m"
               logo={ArrowRight}
               logo_direction="right"
-              onClick={handleSubmit}
+              next="/signature"
+              onSave={handleSubmit}
               disabled={
                 !data.firstName ||
                 !data.lastName ||

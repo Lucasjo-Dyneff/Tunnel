@@ -12,8 +12,8 @@ import {
   Zap,
 } from "lucide-react";
 import Button from "@/component/button/button";
+import StepSubmit from "@/component/stepSubmit/stepSubmit";
 import { usePersistentData } from "@/provider/persistentData";
-import { useRouter } from "next/navigation";
 import "./offer.scss";
 
 type Offer = Omit<OfferCardProps, "selected" | "onSelect"> & { id: string };
@@ -41,7 +41,6 @@ const offers: Offer[] = [
 export default function OfferFeature() {
   const { data } = usePersistentData();
   const { update } = usePersistentData();
-  const router = useRouter();
 
   // Choix fait sur cette page (null tant que l'utilisateur n'a pas cliqué)
   const [pickedOffer, setSelectedOffer] = useState<string | null>(null);
@@ -60,8 +59,7 @@ export default function OfferFeature() {
     update({
       offer: offers.find((offer) => offer.id === selectedOffer)!,
     });
-
-    router.push("/informations");
+    // Navigation gérée par StepSubmit (étape suivante ou retour à la signature)
   };
 
   return (
@@ -216,8 +214,9 @@ export default function OfferFeature() {
           <span className="dyneff-price">106 €</span>
           <span className="dyneff-p-s"> / mois</span>
           <p className="dyneff-p-xs">soit 1 277 € TTC / an estimés</p>
-          <Button
-            onClick={handleSubmit}
+          <StepSubmit
+            next="/informations"
+            onSave={handleSubmit}
             className="app-offer-info-container-btn"
             label="Je choisis cette offre"
             size="m"

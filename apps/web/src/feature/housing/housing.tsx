@@ -20,14 +20,13 @@ import AddressSelect from "@/component/addressSelect/addressSelect";
 import type { Address } from "@/component/addressSelect/address.types";
 import Checkbox from "@/component/checkbox/checkbox";
 import Button from "@/component/button/button";
+import StepSubmit from "@/component/stepSubmit/stepSubmit";
 import Bubble from "@/component/bubble/bubble";
 import { usePersistentData } from "@/provider/persistentData";
-import { useRouter } from "next/navigation";
 import "./housing.scss";
 
 export default function Housing() {
   const [rgbpd, setRgpd] = useState(false);
-  const router = useRouter();
   const { data } = usePersistentData();
   const { update } = usePersistentData();
 
@@ -73,7 +72,8 @@ export default function Housing() {
     setForm((prev) => ({ ...prev, address }));
   };
 
-  const handleNextPage = () => {
+  // Navigation gérée par StepSubmit (étape suivante ou retour à la signature)
+  const handleSave = () => {
     update({
       firstName: form.firstName,
       lastName: form.lastName,
@@ -83,7 +83,6 @@ export default function Housing() {
       consumption: estimate,
       energy,
     });
-    router.push("/offres");
   };
 
   return (
@@ -272,12 +271,13 @@ export default function Housing() {
             <p className="app-housing-main-step-rgbpd-footer__question dyneff-p-s">
               Pas de compteur trouvé ? Estimer en 4 questions
             </p>
-            <Button
+            <StepSubmit
               label="Voir mon prix"
               logo={ArrowRight}
               logo_direction="right"
               size="l"
-              onClick={handleNextPage}
+              next="/offres"
+              onSave={handleSave}
               disabled={
                 energy === null ||
                 situation === null ||
