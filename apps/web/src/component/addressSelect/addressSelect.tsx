@@ -32,10 +32,16 @@ export default function AddressSelect({
   size = "m",
   message,
   required,
+  onSuggestions,
+  error: externalError,
 }: {
+  /** Erreur imposée par le parent (ex : aucun client à cette adresse) */
+  error?: string | null;
   label: string;
   value: Address | null;
   onChange: (address: Address | null) => void;
+  /** Suggestions affichées (et adresse survolée), avant tout choix */
+  onSuggestions?: (addresses: Address[]) => void;
   placeholder?: string;
   size?: "s" | "m" | "l" | "xl";
   message?: string;
@@ -83,7 +89,9 @@ export default function AddressSelect({
         } else if (!response.ok) {
           throw new Error(String(response.status));
         } else {
-          setSearch({ query: q, results: await response.json(), error: null });
+          const results: Address[] = await response.json();
+          setSearch({ query: q, results, error: null });
+          onSuggestions?.(results);
         }
       } catch (err) {
         if ((err as Error).name === "AbortError") return;
@@ -100,6 +108,9 @@ export default function AddressSelect({
       clearTimeout(timer);
       controller.abort();
     };
+    // onSuggestions volontairement absent : une fonction recréée à chaque
+    // rendu du parent relancerait la recherche
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [q, searchable]);
 
   const select = (address: Address) => {
@@ -139,8 +150,13 @@ export default function AddressSelect({
   const numberError = missingNumber
     ? "Indiquez le numéro de la voie, ex : 12 rue des Oliviers."
     : null;
-  const status = failed || numberError ? "error" : value ? "success" : "info";
-  const hint = error ?? numberError ?? message;
+  const status =
+    failed || numberError || externalError
+      ? "error"
+      : value
+        ? "success"
+        : "info";
+  const hint = error ?? numberError ?? externalError ?? message;
   const showList = open && searchable;
 
   return (
@@ -224,7 +240,10 @@ export default function AddressSelect({
                   event.preventDefault();
                   select(address);
                 }}
-                onMouseEnter={() => setActiveIndex(index)}
+                onMouseEnter={() => {
+                  setActiveIndex(index);
+                  onSuggestions?.([address]);
+                }}
               >
                 <MapPin size={16} className="extranet-address-option__icon" />
                 <span className="extranet-address-option__text">
