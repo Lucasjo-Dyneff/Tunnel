@@ -8,11 +8,13 @@ import {
   useState,
 } from "react";
 import type { Address } from "@/component/addressSelect/address.types";
+import { CustomerByAddressResult } from "@/services/types/customer.types";
 
 type PersistentData = {
   firstName: string;
   lastName: string;
   email: string;
+  customer: CustomerByAddressResult | null;
   phone: string;
   iban_fr: string;
   iban_last: string;
@@ -41,6 +43,7 @@ const empty: PersistentData = {
   firstName: "",
   lastName: "",
   email: "",
+  customer: null,
   phone: "",
   iban_fr: "",
   iban_last: "",

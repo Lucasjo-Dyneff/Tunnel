@@ -23,10 +23,15 @@ import Button from "@/component/button/button";
 import StepSubmit from "@/component/stepSubmit/stepSubmit";
 import Bubble from "@/component/bubble/bubble";
 import { usePersistentData } from "@/provider/persistentData";
+import {
+  getCustomerByAddr,
+  prefetchCustomers,
+} from "@/services/client/customer.client";
+import { CustomerByAddressResult } from "@/services/types/customer.types";
 import "./housing.scss";
 
 export default function Housing() {
-  const [rgbpd, setRgpd] = useState(false);
+  const [rgpd, setRgpd] = useState(false);
   const { data } = usePersistentData();
   const { update } = usePersistentData();
 
@@ -40,6 +45,12 @@ export default function Housing() {
   );
   const [energy, setEnergy] = useState<"electricity" | "gas" | "dual" | null>(
     data.energy ?? null,
+  );
+
+  const [findCustomer, setFindCustomer] = useState(false);
+  const [notFoundCustomer, setNotFoundCustomer] = useState("");
+  const [customer, setCustomer] = useState<CustomerByAddressResult | null>(
+    null,
   );
 
   const [form, setForm] = useState<{
@@ -67,12 +78,29 @@ export default function Housing() {
     setForm((prev) => ({ ...prev, [name]: value }));
   };
 
-  // AddressSelect renvoie l'adresse choisie (ou null), pas un événement d'input
-  const handleAddressChange = (address: Address | null) => {
+  const handleAddressChange = async (address: Address | null) => {
     setForm((prev) => ({ ...prev, address }));
+    setNotFoundCustomer("");
+    if (!address) {
+      setFindCustomer(false);
+      return;
+    }
+
+    try {
+      const result = await getCustomerByAddr(address.label);
+      console.log(result);
+      if (!result.success) {
+        setNotFoundCustomer("Aucun client ne correspond à cette adresse");
+        setFindCustomer(false);
+        return;
+      }
+      setFindCustomer(true);
+      setCustomer(result);
+    } catch (error) {
+      console.error(error);
+    }
   };
 
-  // Navigation gérée par StepSubmit (étape suivante ou retour à la signature)
   const handleSave = () => {
     update({
       firstName: form.firstName,
@@ -82,6 +110,7 @@ export default function Housing() {
       situation,
       consumption: estimate,
       energy,
+      customer,
     });
   };
 
@@ -197,9 +226,11 @@ export default function Housing() {
             <AddressSelect
               label="Adresse du logement"
               size="m"
+              error={notFoundCustomer}
               placeholder="12 rue des Oliviers, 34000 Montpellier"
               value={form.address}
               onChange={handleAddressChange}
+              onSuggestions={prefetchCustomers}
             />
           ) : (
             estimate === "meter" && (
@@ -244,31 +275,80 @@ export default function Housing() {
             </>
           )}
 
-          <div className="app-housing-main-step-rgbpd">
-            <Checkbox
-              className="app-housing-main-step-rgbpd__check"
-              checked={rgbpd}
-              onChange={setRgpd}
-            />
+          {findCustomer && estimate && (
+            <div className="app-housing-main-step-meter">
+              <div className="app-housing-main-step-meter-title">
+                <div className="app-housing-main-step-meter-title-icon">
+                  <Check size={14} />
+                </div>
+                <p className="app-housing-main-step-meter-title-find dyneff-h5">
+                  Compteur trouvé
+                </p>
+              </div>
+              <div className="app-housing-main-step-meter-group">
+                <div className="app-housing-main-step-meter-group-container">
+                  <span className="app-housing-main-step-meter-group-container-title">
+                    Compteur
+                  </span>
+                  <span className="app-housing-main-step-meter-group-container-content">
+                    Linky
+                  </span>
+                </div>
+                <div className="app-housing-main-step-meter-group-container">
+                  <span className="app-housing-main-step-meter-group-container-title">
+                    N° PDL
+                  </span>
+                  <span className="app-housing-main-step-meter-group-container-content">
+                    •••• •••• ••82 32
+                  </span>
+                </div>
+                <div className="app-housing-main-step-meter-group-container">
+                  <span className="app-housing-main-step-meter-group-container-title">
+                    Puissance / option
+                  </span>
+                  <span className="app-housing-main-step-meter-group-container-content">
+                    6 kVA · Heures creuses
+                  </span>
+                </div>
+                <div className="app-housing-main-step-meter-group-container">
+                  <span className="app-housing-main-step-meter-group-container-title">
+                    Conso. 12 derniers mois
+                  </span>
+                  <span className="app-housing-main-step-meter-group-container-content">
+                    3 032 kWh
+                  </span>
+                </div>
+              </div>
+            </div>
+          )}
 
-            <p
-              className="app-housing-main-step-rgbpd__btn dyneff-p-s"
-              onClick={() => setRgpd(!rgbpd)}
-            >
-              J'autorise Dyneff à consulter auprès d'Enedis / GRDF les données
-              de mon compteur (identifiant, puissance, consommation) pour
-              établir ma simulation.{" "}
+          <div className="app-housing-main-step-rgpd">
+            <div className="app-housing-main-step-rgpd-content">
+              <Checkbox
+                className="app-housing-main-step-rgpd-content__check"
+                checked={rgpd}
+                onChange={setRgpd}
+              />
+
               <button
-                type="button"
-                className="app-housing-main-step-rgbpd__why"
-                onClick={(event) => event.stopPropagation()}
+                className="app-housing-main-step-rgpd-content__btn dyneff-p-s"
+                onClick={() => setRgpd(!rgpd)}
               >
-                Quelles données, pourquoi ?
+                J'autorise Dyneff à consulter auprès d'Enedis / GRDF les données
+                de mon compteur (identifiant, puissance, consommation) pour
+                établir ma simulation.{" "}
               </button>
-            </p>
+            </div>
+            <button
+              type="button"
+              className="app-housing-main-step-rgpd__why"
+              onClick={(event) => event.stopPropagation()}
+            >
+              Quelles données, pourquoi ?
+            </button>
           </div>
-          <div className="app-housing-main-step-rgbpd-footer">
-            <p className="app-housing-main-step-rgbpd-footer__question dyneff-p-s">
+          <div className="app-housing-main-step-rgpd-footer">
+            <p className="app-housing-main-step-rgpd-footer__question dyneff-p-s">
               Pas de compteur trouvé ? Estimer en 4 questions
             </p>
             <StepSubmit
@@ -287,7 +367,7 @@ export default function Housing() {
                 (estimate === "address"
                   ? form.address === null
                   : form.pdl.replace(/\D/g, "").length !== 14) ||
-                !rgbpd
+                !rgpd
               }
             />
           </div>
