@@ -1,7 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { apiFetch } from "@/lib/api";
+import { searchAddresses } from "@/services/address.service";
 import { getClientIp, rateLimit } from "@/lib/rate-limit";
-import type { Address } from "@/component/addressSelect/address.types";
 
 /**
  * Limites par visiteur pour la recherche d'adresse.
@@ -41,11 +40,8 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    const addresses = await apiFetch<Address[]>(
-      // 50 suggestions : le maximum que la Base Adresse Nationale renvoie
-      `addresses?${new URLSearchParams({ q, limit: "50" })}`,
-      { cache: "no-store" },
-    );
+    // 50 suggestions : le maximum que la Base Adresse Nationale renvoie
+    const addresses = await searchAddresses(q, 50);
     return NextResponse.json(addresses);
   } catch {
     return NextResponse.json(
