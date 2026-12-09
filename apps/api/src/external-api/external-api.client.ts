@@ -66,17 +66,30 @@ export class ExternalApiClient {
     const url = this.buildUrl(path, query);
     const timeout = AbortSignal.timeout(this.config.timeoutMs);
 
-    const response = await this.fetchFn(url, {
-      method,
-      headers: {
-        Accept: 'application/json',
-        ...(body !== undefined && { 'Content-Type': 'application/json' }),
-        ...this.authHeaders(),
-        ...headers,
-      },
-      body: body !== undefined ? JSON.stringify(body) : undefined,
-      signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
-    });
+    let response: Response;
+    try {
+      response = await this.fetchFn(url, {
+        method,
+        headers: {
+          Accept: 'application/json',
+          ...(body !== undefined && { 'Content-Type': 'application/json' }),
+          ...this.authHeaders(),
+          ...headers,
+        },
+        body: body !== undefined ? JSON.stringify(body) : undefined,
+        signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
+      });
+    } catch (error) {
+      // Annulation demandée par l'appelant : on la laisse remonter telle quelle
+      if (signal?.aborted) throw error;
+      // Pas de réponse du tout (hôte injoignable, DNS, timeout…) : statut 0,
+      // la cause (ex : « fetch failed », « TimeoutError ») dans le message
+      const cause =
+        error instanceof Error
+          ? `${error.name}: ${error.message}${error.cause instanceof Error ? ` (${error.cause.message})` : ''}`
+          : String(error);
+      throw new ExternalApiError(this.name, 0, url.toString(), cause);
+    }
 
     if (!response.ok) {
       throw new ExternalApiError(

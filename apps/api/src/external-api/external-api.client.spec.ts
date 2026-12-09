@@ -85,4 +85,24 @@ describe('ExternalApiClient', () => {
       ExternalApiError,
     );
   });
+
+  it("lève ExternalApiError (statut 0) quand l'API est injoignable", async () => {
+    const fetchFn = vi.fn().mockRejectedValue(
+      new TypeError('fetch failed', {
+        cause: new Error('getaddrinfo ENOTFOUND x.test'),
+      }),
+    );
+    const client = new ExternalApiClient(
+      'METEO',
+      loadExternalApiConfig('METEO', env({ METEO_API_URL: 'https://x.test' })),
+      fetchFn,
+    );
+
+    await expect(client.get('items')).rejects.toMatchObject({
+      name: 'ExternalApiError',
+      status: 0,
+      url: 'https://x.test/items',
+      responseBody: expect.stringContaining('ENOTFOUND'),
+    });
+  });
 });
