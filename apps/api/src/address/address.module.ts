@@ -7,5 +7,6 @@ import { ADDRESS_FR, AddressService } from './address.service.js';
   imports: [ExternalApiModule.register(ADDRESS_FR)],
   controllers: [AddressController],
   providers: [AddressService],
+  exports: [AddressService],
 })
 export class AddressModule {}
