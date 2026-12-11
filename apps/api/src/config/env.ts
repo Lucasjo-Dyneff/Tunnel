@@ -3,9 +3,6 @@ import { z } from 'zod';
 /**
  * Variables d'environnement requises par l'API, validées au démarrage :
  * l'application refuse de démarrer si la configuration est invalide.
- *
- * Les variables des API externes (`<NOM>_API_*`) ne sont pas listées ici :
- * elles sont validées par ExternalApiModule.register('<NOM>').
  */
 export const envSchema = z.object({
   NODE_ENV: z
@@ -22,6 +19,8 @@ export const envSchema = z.object({
         .map((origin) => origin.trim())
         .filter(Boolean),
     ),
+  // Base Adresse Nationale (autocomplétion des adresses), seule API externe
+  ADDRESS_FR_API_URL: z.url().default('https://api-adresse.data.gouv.fr'),
 });
 
 export type Env = z.infer<typeof envSchema>;
@@ -33,6 +32,5 @@ export function validateEnv(config: Record<string, unknown>) {
       `Configuration invalide (voir .env.example) :\n${z.prettifyError(result.error)}`,
     );
   }
-  // On conserve les autres variables (API externes) accessibles via ConfigService.
   return { ...config, ...result.data };
 }

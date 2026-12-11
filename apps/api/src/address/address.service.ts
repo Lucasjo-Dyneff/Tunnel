@@ -1,11 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import {
-  type ExternalApiClient,
-  InjectExternalApi,
-} from '../external-api/index.js';
 import type { Address, BanResponse } from './address.types.js';
-
-export const ADDRESS_FR = 'ADDRESS_FR';
+import { BanClient } from './ban.client.js';
 
 /**
  * Recherche d'adresses (autocomplétion) en France,
@@ -13,9 +8,7 @@ export const ADDRESS_FR = 'ADDRESS_FR';
  */
 @Injectable()
 export class AddressService {
-  constructor(
-    @InjectExternalApi(ADDRESS_FR) private readonly ban: ExternalApiClient,
-  ) {}
+  constructor(private readonly ban: BanClient) {}
 
   async search(query: string, limit = 5): Promise<Address[]> {
     const data = await this.ban.get<BanResponse>('search/', {

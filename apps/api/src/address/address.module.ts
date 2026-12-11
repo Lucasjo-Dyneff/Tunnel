@@ -1,11 +1,10 @@
 import { Module } from '@nestjs/common';
-import { ExternalApiModule } from '../external-api/index.js';
 import { AddressController } from './address.controller.js';
-import { ADDRESS_FR, AddressService } from './address.service.js';
+import { AddressService } from './address.service.js';
+import { BanClient } from './ban.client.js';
 
 @Module({
-  imports: [ExternalApiModule.register(ADDRESS_FR)],
   controllers: [AddressController],
-  providers: [AddressService],
+  providers: [AddressService, BanClient],
 })
 export class AddressModule {}

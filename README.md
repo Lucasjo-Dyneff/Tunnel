@@ -5,7 +5,7 @@ Monorepo **Turborepo + pnpm** :
 | Dossier             | Contenu                                                  | Port |
 | ------------------- | -------------------------------------------------------- | ---- |
 | `apps/web`          | Next.js 16 (App Router, SCSS)                            | 3000 |
-| `apps/api`          | NestJS 12 (config validée par zod, Prisma, API externes) | 3001 |
+| `apps/api`          | NestJS 12 (config validée par zod, Prisma)               | 3001 |
 | `packages/database` | Schéma Prisma 7 + client partagé (`@tunnel/database`)    | —    |
 
 PostgreSQL tourne via Docker (`docker-compose.yml`). Il n'y a pas d'authentification.
@@ -44,13 +44,32 @@ Vérification : `curl http://localhost:3001/health` → `{"status":"ok","databas
 
 ## Base de données
 
-Le schéma est dans `packages/database/prisma/schema.prisma`, sans modèle pour le moment.
-Ajoutez vos modèles puis lancez `pnpm db:migrate`. Dans l'API, `PrismaService`
-s'injecte partout (module global) :
+PostgreSQL tourne dans docker (`pnpm db:up`) ; Prisma s'y connecte avec `DATABASE_URL`.
 
-```ts
-constructor(private readonly prisma: PrismaService) {}
-```
+1. Ajoutez un modèle dans `packages/database/prisma/schema.prisma` :
+
+   ```prisma
+   model Customer {
+     id        Int      @id @default(autoincrement())
+     lastName  String
+     createdAt DateTime @default(now())
+   }
+   ```
+
+2. Créez la migration et régénérez le client : `pnpm db:migrate` (demande un nom de migration).
+
+3. Dans l'API, `PrismaService` s'injecte partout (module global) :
+
+   ```ts
+   @Injectable()
+   export class CustomerService {
+     constructor(private readonly prisma: PrismaService) {}
+
+     findAll() {
+       return this.prisma.customer.findMany();
+     }
+   }
+   ```
 
 ## Styles (SCSS)
 
@@ -77,48 +96,16 @@ n'importe quel fichier :
 }
 ```
 
-## Configuration et API externes
+## Configuration
 
 Aucune URL ni aucun identifiant n'est codé en dur : tout passe par les variables
-d'environnement, validées au démarrage. Une configuration invalide empêche l'API de démarrer.
+d'environnement, validées au démarrage (`apps/api/src/config/env.ts`). Une
+configuration invalide empêche l'API de démarrer.
 
 - `.env` (racine) : lu par docker compose, Prisma et l'API. En production, les
   variables d'environnement réelles sont prioritaires.
 - `apps/web/.env.local` : `API_URL`, lue **uniquement côté serveur**.
 
-Les API externes sont appelées **par l'API NestJS uniquement** : leurs secrets ne
-sont jamais envoyés au navigateur. Le front passe par `apiFetch()` (`apps/web/src/lib/api.ts`).
-
-Pour ajouter une API externe, par exemple `METEO` :
-
-1. Déclarez-la dans `.env` (et documentez les clés, sans valeurs, dans `.env.example`) :
-
-   ```env
-   METEO_API_URL=https://api.example.com/v1
-   METEO_API_KEY=xxxxxxxx          # ou METEO_API_TOKEN (Bearer), ou USERNAME/PASSWORD (Basic)
-   ```
-
-2. Enregistrez-la dans un module et injectez le client :
-
-   ```ts
-   @Module({
-     imports: [ExternalApiModule.register("METEO")],
-     providers: [MeteoService],
-   })
-   export class MeteoModule {}
-
-   @Injectable()
-   export class MeteoService {
-     constructor(
-       @InjectExternalApi("METEO") private readonly api: ExternalApiClient,
-     ) {}
-
-     forecast(city: string) {
-       return this.api.get<Forecast>("forecast", { query: { city } });
-     }
-   }
-   ```
-
-Variables reconnues pour `<NOM>` : `<NOM>_API_URL` (obligatoire), `_TOKEN`, `_KEY`,
-`_KEY_HEADER` (défaut `x-api-key`), `_USERNAME`, `_PASSWORD`, `_TIMEOUT_MS` (défaut 10000).
-Une réponse HTTP en erreur lève une `ExternalApiError` (statut, URL, corps de la réponse).
+Les données viennent de la base PostgreSQL, via Prisma (voir « Base de données »).
+La seule API externe est la Base Adresse Nationale (`ADDRESS_FR_API_URL`), appelée
+par l'API NestJS pour l'autocomplétion des adresses (`apps/api/src/address/ban.client.ts`).

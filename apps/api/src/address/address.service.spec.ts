@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { ExternalApiClient } from '../external-api/index.js';
 import { AddressService } from './address.service.js';
+import type { BanClient } from './ban.client.js';
 
 const feature = (
   type: string,
@@ -27,7 +27,7 @@ function makeService(features: unknown[]) {
   const ban = { get: vi.fn().mockResolvedValue({ features }) };
   return {
     ban,
-    service: new AddressService(ban as unknown as ExternalApiClient),
+    service: new AddressService(ban as unknown as BanClient),
   };
 }
 
