@@ -90,15 +90,12 @@ export default function Housing() {
     });
   };
 
-  const energyChoices = async (choice: "elec" | "gas" | "dual") => {
-    const selected = choice === "elec" ? "electricity" : choice;
-    // Un second clic sur la carte déjà sélectionnée la désélectionne
-    const next = energy === selected ? null : selected;
-    setEnergy(next);
+  const energyChoices = async (choice: "electricity" | "gas" | "dual") => {
+    setEnergy(choice);
 
     let reference;
 
-    switch (next) {
+    switch (choice) {
       case "gas":
         reference = "gas_off_or_reason_mes";
         break;
@@ -159,11 +156,7 @@ export default function Housing() {
               subtitle="Sans coupure, sans déplacement"
               logo={RefreshCcw}
               active={situation === "change"}
-              onClick={() => {
-                situation === "change"
-                  ? setSituation(null)
-                  : setSituation("change");
-              }}
+              onClick={() => setSituation("change")}
             />
             <Card
               title="J'emménage"
@@ -171,9 +164,8 @@ export default function Housing() {
               logo={MapPin}
               active={situation === "movedIn"}
               onClick={() => {
-                situation === "movedIn"
-                  ? setSituation(null)
-                  : setSituation("movedIn");
+                setSituation("movedIn");
+                if (estimate === "address") setEstimate(null);
               }}
             />
           </div>
@@ -188,7 +180,7 @@ export default function Housing() {
               subtitle="Compteur Linky"
               logo={Zap}
               active={energy === "electricity"}
-              onClick={() => energyChoices("elec")}
+              onClick={() => energyChoices("electricity")}
             />
             <Card
               title="Gaz"
@@ -215,84 +207,136 @@ export default function Housing() {
             </div>
           )}
 
-          <h2 className="dyneff-h4">Estimation de votre consommation</h2>
-          <p className="dyneff-p-xs app-housing-main-step-p">
-            Le compteur donne l'estimation la plus juste. L'adresse suffit pour
-            démarrer.
-          </p>
-          <div className="app-housing-main-step-container">
-            <Card
-              title="Votre adresse"
-              subtitle="On retrouve votre compteur"
-              logo={MapPin}
-              active={estimate === "address"}
-              onClick={() => {
-                estimate === "address"
-                  ? setEstimate(null)
-                  : setEstimate("address");
-              }}
-            />
-            <Card
-              title="Votre compteur"
-              subtitle="J'ai mon numéro PDL/PRM"
-              logo={Flame}
-              active={estimate === "meter"}
-              onClick={() => {
-                estimate === "meter" ? setEstimate(null) : setEstimate("meter");
-              }}
-            />
-          </div>
-          {estimate === "address" ? (
-            <AddressSelect
-              label="Adresse du logement"
-              size="m"
-              placeholder="12 rue des Oliviers, 34000 Montpellier"
-              value={form.address}
-              onChange={handleAddressChange}
-            />
-          ) : (
-            estimate === "meter" && (
-              <Input
-                label="Numéro de compteur (PDL/PRM)"
-                message="14 chiffres, indiqués sur votre facture ou votre compteur."
-                logo={Gauge}
-                size="m"
-                status={
-                  form.pdl.replace(/\D/g, "").length === 14 ? "success" : "info"
-                }
-                placeholder="1234 5678 9012 34"
-                name="pdl"
-                value={form.pdl}
-                onChange={handleChange}
-              />
-            )
-          )}
-
-          {(estimate === "meter" || estimate === "address") && (
+          {energy !== null && (
             <>
-              <div className="app-housing-main-step-input">
-                <Input
-                  label="Prénom"
-                  size="m"
-                  status={form.firstName.length > 0 ? "success" : "info"}
-                  placeholder="Jean"
-                  name="firstName"
-                  value={form.firstName}
-                  onChange={handleChange}
+              <h2 className="dyneff-h4">Estimation de votre consommation</h2>
+              <p className="dyneff-p-xs app-housing-main-step-p">
+                Le compteur donne l'estimation la plus juste. L'adresse suffit
+                pour démarrer.
+              </p>
+              <div className="app-housing-main-step-container">
+                <Card
+                  title="Votre adresse"
+                  subtitle="On retrouve votre compteur"
+                  logo={MapPin}
+                  active={estimate === "address"}
+                  disabled={situation === "movedIn"}
+                  onClick={() => setEstimate("address")}
                 />
-                <Input
-                  label="Nom"
-                  size="m"
-                  status={form.lastName.length > 0 ? "success" : "info"}
-                  placeholder="Martin"
-                  name="lastName"
-                  value={form.lastName}
-                  onChange={handleChange}
+
+                <Card
+                  title="Votre compteur"
+                  subtitle="J'ai mon numéro PDL/PRM"
+                  logo={Flame}
+                  active={estimate === "meter"}
+                  onClick={() => setEstimate("meter")}
                 />
               </div>
+              {estimate === "address" ? (
+                <AddressSelect
+                  label="Adresse du logement"
+                  size="m"
+                  placeholder="12 rue des Oliviers, 34000 Montpellier"
+                  value={form.address}
+                  onChange={handleAddressChange}
+                />
+              ) : (
+                estimate === "meter" &&
+                (energy === "gas" ? (
+                  <Input
+                    label="Numéro de compteur gaz (PCE)"
+                    message="14 chiffres, indiqués sur votre facture ou votre compteur gaz."
+                    logo={Flame}
+                    size="m"
+                    status={
+                      form.pdl.replace(/\D/g, "").length === 14
+                        ? "success"
+                        : "info"
+                    }
+                    placeholder="1234 5678 9012 34"
+                    name="pdl"
+                    value={form.pdl}
+                    onChange={handleChange}
+                  />
+                ) : energy === "electricity" ? (
+                  <Input
+                    label="Numéro de compteur (PDL/PRM)"
+                    message="14 chiffres, indiqués sur votre facture ou votre compteur."
+                    logo={Gauge}
+                    size="m"
+                    status={
+                      form.pdl.replace(/\D/g, "").length === 14
+                        ? "success"
+                        : "info"
+                    }
+                    placeholder="1234 5678 9012 34"
+                    name="pdl"
+                    value={form.pdl}
+                    onChange={handleChange}
+                  />
+                ) : (
+                  <>
+                    <Input
+                      label="Numéro de compteur (PDL/PRM)"
+                      message="14 chiffres, indiqués sur votre facture ou votre compteur."
+                      logo={Gauge}
+                      size="m"
+                      status={
+                        form.pdl.replace(/\D/g, "").length === 14
+                          ? "success"
+                          : "info"
+                      }
+                      placeholder="1234 5678 9012 34"
+                      name="pdl"
+                      value={form.pdl}
+                      onChange={handleChange}
+                    />
+                    <br />
+                    <Input
+                      label="Numéro de compteur gaz (PCE)"
+                      message="14 chiffres, indiqués sur votre facture ou votre compteur gaz."
+                      logo={Flame}
+                      size="m"
+                      status={
+                        form.pdl.replace(/\D/g, "").length === 14
+                          ? "success"
+                          : "info"
+                      }
+                      placeholder="1234 5678 9012 34"
+                      name="pdl"
+                      value={form.pdl}
+                      onChange={handleChange}
+                    />
+                  </>
+                ))
+              )}
+
+              {(estimate === "meter" || estimate === "address") && (
+                <>
+                  <div className="app-housing-main-step-input">
+                    <Input
+                      label="Prénom"
+                      size="m"
+                      status={form.firstName.length > 0 ? "success" : "info"}
+                      placeholder="Jean"
+                      name="firstName"
+                      value={form.firstName}
+                      onChange={handleChange}
+                    />
+                    <Input
+                      label="Nom"
+                      size="m"
+                      status={form.lastName.length > 0 ? "success" : "info"}
+                      placeholder="Martin"
+                      name="lastName"
+                      value={form.lastName}
+                      onChange={handleChange}
+                    />
+                  </div>
+                </>
+              )}
             </>
           )}
-
           <div className="app-housing-main-step-rgbpd">
             <Checkbox
               className="app-housing-main-step-rgbpd__check"
