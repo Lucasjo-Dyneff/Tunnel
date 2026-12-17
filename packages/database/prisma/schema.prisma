@@ -2,14 +2,109 @@
 // L'URL de connexion est fournie par prisma.config.ts (variable DATABASE_URL).
 
 generator client {
-  provider               = "prisma-client"
-  output                 = "../src/generated/prisma"
-  moduleFormat           = "esm"
-  importFileExtension    = "js"
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
 }
 
 datasource db {
   provider = "postgresql"
 }
 
-// Ajoutez vos modèles ici, puis lancez `pnpm db:migrate`.
+// Modèles de la base de l'autre projet, utilisée directement (DATABASE_URL).
+// Les noms Prisma (ContentBlock, Offer…) sont renommés pour le code ; @@map
+// garde les vrais noms de tables : rien ne change dans la base.
+//
+// Cette base a ses propres migrations, créées hors de ce projet : ne lancez
+// pas `pnpm db:migrate` ici, Prisma proposerait de réinitialiser la base.
+// Si la structure change, relancez `pnpm --filter @tunnel/database exec prisma db pull`
+// (puis reprenez les renommages ci-dessous).
+
+model ContentBlock {
+  id        String   @id
+  reference String   @unique
+  content   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime
+
+  @@map("content_blocks")
+}
+
+model Log {
+  id          Int      @id @default(autoincrement())
+  timestamp   DateTime @default(now())
+  level       String
+  type        String
+  information String
+  requestXml  String
+  responseXml String
+
+  @@index([timestamp])
+  @@map("logs")
+}
+
+model Nce {
+  id        String   @id
+  code      String   @unique
+  nafCodes  String[]
+  activity  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime
+  offers    Offer[]  @relation("NceToOffer")
+
+  @@map("nces")
+}
+
+model Offer {
+  id                    String   @id
+  name                  String
+  haugazelCode          String
+  duration              Int
+  cee                   Boolean?
+  percentageInfo        String
+  energy                String
+  commercialDescription String?
+  order                 Int
+  partnerId             String?
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime
+  partner               Partner? @relation(fields: [partnerId], references: [id])
+  nces                  Nce[]    @relation("NceToOffer")
+
+  @@index([partnerId])
+  @@map("offers")
+}
+
+model Partner {
+  id                          String   @id
+  name                        String   @unique
+  header                      String?
+  background                  String?
+  isDefault                   Boolean  @default(false)
+  createdAt                   DateTime @default(now())
+  updatedAt                   DateTime
+  electricitySubscriptionCode String
+  gasSubscriptionCode         String
+  text                        String
+  token                       String
+  offers                      Offer[]
+  users                       User[]
+
+  @@map("partners")
+}
+
+model User {
+  id        String   @id
+  email     String   @unique
+  password  String
+  roles     String[]
+  isActive  Boolean  @default(true)
+  partnerId String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime
+  partner   Partner? @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+
+  @@index([partnerId])
+  @@map("users")
+}
