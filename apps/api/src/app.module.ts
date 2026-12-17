@@ -6,6 +6,7 @@ import { validateEnv } from './config/env.js';
 import { AddressModule } from './address/address.module.js';
 import { HealthController } from './health/health.controller.js';
 import { PrismaModule } from './prisma/prisma.module.js';
+import { ContentBlocksModule } from './content-blocks/content-blocks.module.js';
 
 @Module({
   imports: [
@@ -28,6 +29,7 @@ import { PrismaModule } from './prisma/prisma.module.js';
     }),
     PrismaModule,
     AddressModule,
+    ContentBlocksModule,
   ],
   controllers: [HealthController],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
