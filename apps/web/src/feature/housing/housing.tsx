@@ -52,12 +52,19 @@ export default function Housing() {
     lastName: string;
     address: Address | null;
     pdl: string;
+    pce: string;
   }>({
     firstName: data.firstName || "",
     lastName: data.lastName || "",
     address: data.address || null,
     pdl: data.pdl || "",
+    pce: data.pce || "",
   });
+
+  const needsPdl = energy === "electricity" || energy === "dual";
+  const needsPce = energy === "gas" || energy === "dual";
+  const isMeterNumber = (value: string) =>
+    value.replace(/\D/g, "").length === 14;
 
   const formatPdl = (raw: string) =>
     raw
@@ -68,7 +75,9 @@ export default function Housing() {
   const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
     const { name } = event.target;
     const value =
-      name === "pdl" ? formatPdl(event.target.value) : event.target.value;
+      name === "pdl" || name === "pce"
+        ? formatPdl(event.target.value)
+        : event.target.value;
     setForm((prev) => ({ ...prev, [name]: value }));
   };
 
@@ -83,7 +92,9 @@ export default function Housing() {
       firstName: form.firstName,
       lastName: form.lastName,
       address: estimate === "meter" ? null : form.address,
-      pdl: estimate === "address" ? "" : form.pdl,
+      // On ne garde que les numéros utiles à l'énergie choisie
+      pdl: estimate === "meter" && needsPdl ? form.pdl : "",
+      pce: estimate === "meter" && needsPce ? form.pce : "",
       situation,
       consumption: estimate,
       energy,
@@ -241,74 +252,36 @@ export default function Housing() {
                   onChange={handleAddressChange}
                 />
               ) : (
-                estimate === "meter" &&
-                (energy === "gas" ? (
-                  <Input
-                    label="Numéro de compteur gaz (PCE)"
-                    message="14 chiffres, indiqués sur votre facture ou votre compteur gaz."
-                    logo={Flame}
-                    size="m"
-                    status={
-                      form.pdl.replace(/\D/g, "").length === 14
-                        ? "success"
-                        : "info"
-                    }
-                    placeholder="1234 5678 9012 34"
-                    name="pdl"
-                    value={form.pdl}
-                    onChange={handleChange}
-                  />
-                ) : energy === "electricity" ? (
-                  <Input
-                    label="Numéro de compteur (PDL/PRM)"
-                    message="14 chiffres, indiqués sur votre facture ou votre compteur."
-                    logo={Gauge}
-                    size="m"
-                    status={
-                      form.pdl.replace(/\D/g, "").length === 14
-                        ? "success"
-                        : "info"
-                    }
-                    placeholder="1234 5678 9012 34"
-                    name="pdl"
-                    value={form.pdl}
-                    onChange={handleChange}
-                  />
-                ) : (
-                  <>
-                    <Input
-                      label="Numéro de compteur (PDL/PRM)"
-                      message="14 chiffres, indiqués sur votre facture ou votre compteur."
-                      logo={Gauge}
-                      size="m"
-                      status={
-                        form.pdl.replace(/\D/g, "").length === 14
-                          ? "success"
-                          : "info"
-                      }
-                      placeholder="1234 5678 9012 34"
-                      name="pdl"
-                      value={form.pdl}
-                      onChange={handleChange}
-                    />
-                    <br />
-                    <Input
-                      label="Numéro de compteur gaz (PCE)"
-                      message="14 chiffres, indiqués sur votre facture ou votre compteur gaz."
-                      logo={Flame}
-                      size="m"
-                      status={
-                        form.pdl.replace(/\D/g, "").length === 14
-                          ? "success"
-                          : "info"
-                      }
-                      placeholder="1234 5678 9012 34"
-                      name="pdl"
-                      value={form.pdl}
-                      onChange={handleChange}
-                    />
-                  </>
-                ))
+                estimate === "meter" && (
+                  <div className="app-housing-main-step-meters">
+                    {needsPdl && (
+                      <Input
+                        label="Numéro de compteur électricité (PDL/PRM)"
+                        message="14 chiffres, indiqués sur votre facture ou votre compteur."
+                        logo={Gauge}
+                        size="m"
+                        status={isMeterNumber(form.pdl) ? "success" : "info"}
+                        placeholder="1234 5678 9012 34"
+                        name="pdl"
+                        value={form.pdl}
+                        onChange={handleChange}
+                      />
+                    )}
+                    {needsPce && (
+                      <Input
+                        label="Numéro de compteur gaz (PCE)"
+                        message="14 chiffres, indiqués sur votre facture ou votre compteur gaz."
+                        logo={Flame}
+                        size="m"
+                        status={isMeterNumber(form.pce) ? "success" : "info"}
+                        placeholder="1234 5678 9012 34"
+                        name="pce"
+                        value={form.pce}
+                        onChange={handleChange}
+                      />
+                    )}
+                  </div>
+                )
               )}
 
               {(estimate === "meter" || estimate === "address") && (
@@ -388,7 +361,8 @@ export default function Housing() {
                 !(form.lastName.length > 0) ||
                 (estimate === "address"
                   ? form.address === null
-                  : form.pdl.replace(/\D/g, "").length !== 14) ||
+                  : (needsPdl && !isMeterNumber(form.pdl)) ||
+                    (needsPce && !isMeterNumber(form.pce))) ||
                 !rgbpd ||
                 !checkStepMandat
               }
