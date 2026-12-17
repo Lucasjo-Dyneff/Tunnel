@@ -50,6 +50,28 @@
 
         margin-top: 0.75rem;
         margin-bottom: 2rem;
+
+        &-fees {
+          display: flex;
+          align-items: center;
+          gap: 0.5rem;
+          margin-top: -1.25rem;
+          margin-bottom: 2rem;
+
+          > svg {
+            flex-shrink: 0;
+            margin-top: 0.125rem;
+          }
+
+          &__p {
+            flex: 1;
+            min-width: 0;
+
+            p {
+              margin: 0;
+            }
+          }
+        }
       }
 
       &-p {
@@ -239,5 +261,10 @@
       max-width: none;
       margin-top: 0.75rem;
     }
+  }
+
+  &-notices {
+    font-size: 0.75rem;
+    color: $dyneff-text-muted;
   }
 }

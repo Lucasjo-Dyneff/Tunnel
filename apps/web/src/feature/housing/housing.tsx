@@ -6,6 +6,7 @@ import {
   Check,
   Flame,
   Gauge,
+  Info,
   MapPin,
   Phone,
   RefreshCcw,
@@ -14,7 +15,7 @@ import {
   Zap,
 } from "lucide-react";
 import Card from "@/component/card/card";
-import { ChangeEvent, useState } from "react";
+import { ChangeEvent, useEffect, useState } from "react";
 import Input from "@/component/input/input";
 import AddressSelect from "@/component/addressSelect/addressSelect";
 import type { Address } from "@/component/addressSelect/address.types";
@@ -23,14 +24,14 @@ import Button from "@/component/button/button";
 import StepSubmit from "@/component/stepSubmit/stepSubmit";
 import Bubble from "@/component/bubble/bubble";
 import { usePersistentData } from "@/provider/persistentData";
+import { getContentBlock } from "@/actions/contentBlocks.actions";
 import "./housing.scss";
 
 export default function Housing() {
   const [rgbpd, setRgpd] = useState(false);
+  const [checkStepMandat, setCheckStepMandat] = useState(false);
   const { data } = usePersistentData();
   const { update } = usePersistentData();
-
-  // Adresse choisie dans la liste (null tant qu'aucune n'est sélectionnée)
 
   const [situation, setSituation] = useState<"change" | "movedIn" | null>(
     data.situation,
@@ -41,6 +42,10 @@ export default function Housing() {
   const [energy, setEnergy] = useState<"electricity" | "gas" | "dual" | null>(
     data.energy ?? null,
   );
+
+  const [commissioning, setCommissioning] = useState<string | null>(null);
+  const [stepMandat, setStepMandat] = useState("");
+  const [legalNotices, setLegalNotices] = useState("");
 
   const [form, setForm] = useState<{
     firstName: string;
@@ -85,6 +90,49 @@ export default function Housing() {
     });
   };
 
+  const energyChoices = async (choice: "elec" | "gas" | "dual") => {
+    const selected = choice === "elec" ? "electricity" : choice;
+    // Un second clic sur la carte déjà sélectionnée la désélectionne
+    const next = energy === selected ? null : selected;
+    setEnergy(next);
+
+    let reference;
+
+    switch (next) {
+      case "gas":
+        reference = "gas_off_or_reason_mes";
+        break;
+      case "electricity":
+        reference = "mes.info.enedis";
+        break;
+      case "dual":
+        reference = "mes.info.dual";
+        break;
+      default:
+        break;
+    }
+
+    if (reference) {
+      const result = await getContentBlock(reference);
+      setCommissioning(result?.content ?? null);
+    } else {
+      setCommissioning(null);
+    }
+  };
+
+  useEffect(() => {
+    const fetch = async () => {
+      const [mandat, legal_Notices] = await Promise.all([
+        getContentBlock("step1.mandat"),
+        getContentBlock("mentions.legales"),
+      ]);
+      setStepMandat(mandat?.content ?? "");
+      setLegalNotices(legal_Notices?.content ?? "");
+    };
+
+    fetch();
+  }, []);
+
   return (
     <div className="app-housing">
       <div className="app-housing-main">
@@ -104,42 +152,6 @@ export default function Housing() {
         </div>
 
         <div className="app-housing-main-step">
-          <h2 className="dyneff-h4">Quelle énergie ?</h2>
-          <p className="dyneff-p-xs app-housing-main-step-p">
-            Vous pouvez souscrire aux deux en une seule démarche.
-          </p>
-          <div className="app-housing-main-step-container">
-            <Card
-              title="Électricité"
-              subtitle="Compteur Linky"
-              logo={Zap}
-              active={energy === "electricity"}
-              onClick={() => {
-                energy === "electricity"
-                  ? setEnergy(null)
-                  : setEnergy("electricity");
-              }}
-            />
-            <Card
-              title="Gaz"
-              subtitle="Compteur gaz"
-              logo={Flame}
-              active={energy === "gas"}
-              onClick={() => {
-                energy === "gas" ? setEnergy(null) : setEnergy("gas");
-              }}
-            />
-            <Card
-              title="Les deux"
-              subtitle="Électricité + Gaz"
-              logo={Sparkles}
-              active={energy === "dual"}
-              onClick={() => {
-                energy === "dual" ? setEnergy(null) : setEnergy("dual");
-              }}
-            />
-          </div>
-
           <h2 className="dyneff-h4">Votre situation</h2>
           <div className="app-housing-main-step-container">
             <Card
@@ -165,6 +177,43 @@ export default function Housing() {
               }}
             />
           </div>
+
+          <h2 className="dyneff-h4">Quelle énergie ?</h2>
+          <p className="dyneff-p-xs app-housing-main-step-p">
+            Vous pouvez souscrire aux deux en une seule démarche.
+          </p>
+          <div className="app-housing-main-step-container">
+            <Card
+              title="Électricité"
+              subtitle="Compteur Linky"
+              logo={Zap}
+              active={energy === "electricity"}
+              onClick={() => energyChoices("elec")}
+            />
+            <Card
+              title="Gaz"
+              subtitle="Compteur gaz"
+              logo={Flame}
+              active={energy === "gas"}
+              onClick={() => energyChoices("gas")}
+            />
+            <Card
+              title="Les deux"
+              subtitle="Électricité + Gaz"
+              logo={Sparkles}
+              active={energy === "dual"}
+              onClick={() => energyChoices("dual")}
+            />
+          </div>
+          {commissioning && situation === "movedIn" && (
+            <div className="dyneff-p-xs app-housing-main-step-container-fees">
+              <Info size={14} />
+              <div
+                className="dyneff-p-xs app-housing-main-step-container-fees__p"
+                dangerouslySetInnerHTML={{ __html: commissioning }}
+              />
+            </div>
+          )}
 
           <h2 className="dyneff-h4">Estimation de votre consommation</h2>
           <p className="dyneff-p-xs app-housing-main-step-p">
@@ -255,16 +304,25 @@ export default function Housing() {
               className="app-housing-main-step-rgbpd__btn dyneff-p-s"
               onClick={() => setRgpd(!rgbpd)}
             >
-              J'autorise Dyneff à consulter auprès d'Enedis / GRDF les données
-              de mon compteur (identifiant, puissance, consommation) pour
-              établir ma simulation.{" "}
-              <button
-                type="button"
-                className="app-housing-main-step-rgbpd__why"
-                onClick={(event) => event.stopPropagation()}
-              >
-                Quelles données, pourquoi ?
-              </button>
+              Je reconnais avoir lu et accepté les conditions générales
+              d'utilisation et la politique de confidentialité de Dyneff. Les
+              documents sont accessibles sur notre page Conditions Générales
+              d'utilisation et sur notre page Politique de Confidentialité.
+            </p>
+          </div>
+
+          <div className="app-housing-main-step-rgbpd">
+            <Checkbox
+              className="app-housing-main-step-rgbpd__check"
+              checked={checkStepMandat}
+              onChange={setCheckStepMandat}
+            />
+
+            <p
+              className="app-housing-main-step-rgbpd__btn dyneff-p-s"
+              onClick={() => setCheckStepMandat(!checkStepMandat)}
+            >
+              {stepMandat}
             </p>
           </div>
           <div className="app-housing-main-step-rgbpd-footer">
@@ -287,13 +345,13 @@ export default function Housing() {
                 (estimate === "address"
                   ? form.address === null
                   : form.pdl.replace(/\D/g, "").length !== 14) ||
-                !rgbpd
+                !rgbpd ||
+                !checkStepMandat
               }
             />
           </div>
         </div>
       </div>
-
       <div className="app-housing-info">
         <div className="app-housing-info-global">
           <div className="app-housing-info-global-bloc">
@@ -302,6 +360,19 @@ export default function Housing() {
               <Pin label="En cours" type="incoming" />
             </div>
             <div className="app-housing-info-global-bloc-element">
+              <div className="app-housing-info-simulation">
+                <div className="app-housing-info-simulation-logo">
+                  <RefreshCcw size={14} />
+                </div>
+                <span className="app-housing-info-simulation__element dyneff-p-s">
+                  {situation === "change"
+                    ? "Changement de fournisseur"
+                    : situation === "movedIn"
+                      ? "J'emménage"
+                      : "━━"}
+                </span>
+              </div>
+
               <div className="app-housing-info-simulation">
                 <div className="app-housing-info-simulation-logo">
                   <Zap size={14} />
@@ -314,19 +385,6 @@ export default function Housing() {
                       : energy === "dual"
                         ? "Les deux"
                         : "━━"}
-                </span>
-              </div>
-
-              <div className="app-housing-info-simulation">
-                <div className="app-housing-info-simulation-logo">
-                  <RefreshCcw size={14} />
-                </div>
-                <span className="app-housing-info-simulation__element dyneff-p-s">
-                  {situation === "change"
-                    ? "Changement de fournisseur"
-                    : situation === "movedIn"
-                      ? "J'emménage"
-                      : "━━"}
                 </span>
               </div>
 
@@ -389,6 +447,7 @@ export default function Housing() {
           />
         </Bubble>
       </div>
+      <div className="app-housing-notices">{legalNotices}</div>
     </div>
   );
 }
