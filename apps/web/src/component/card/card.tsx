@@ -7,17 +7,20 @@ export default function Card({
   subtitle,
   logo: Icon,
   onClick,
+  disabled = false,
 }: {
   active?: boolean;
   title: string;
   subtitle?: string;
   logo: LucideIcon;
   onClick?: React.MouseEventHandler<HTMLButtonElement>;
+  disabled?: boolean;
 }) {
   return (
     <button
       type="button"
       aria-pressed={active}
+      disabled={disabled}
       className={`extranet-card ${active ? "extranet-card__select" : ""}`}
       onClick={onClick}
     >

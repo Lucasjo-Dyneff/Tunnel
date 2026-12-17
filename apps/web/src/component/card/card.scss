@@ -18,12 +18,17 @@
     box-shadow 0.25s ease,
     transform 0.15s ease;
 
-  &:hover:not(&__select) {
+  &:hover:not(&__select):not(:disabled) {
     border-color: $dyneff-primary-line-strong;
   }
 
-  &:active {
+  &:active:not(:disabled) {
     transform: scale(0.98);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
   }
 
   &__select {
