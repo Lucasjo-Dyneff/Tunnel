@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { apiFetch } from "@/lib/api";
+import { apiClient } from "@/lib/clientApi";
 import { getClientIp, rateLimit } from "@/lib/rate-limit";
 import type { Address } from "@/component/addressSelect/address.types";
 
@@ -41,12 +41,11 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    const addresses = await apiFetch<Address[]>(
+    const { data } = await apiClient.get<Address[]>("addresses", {
       // 50 suggestions : le maximum que la Base Adresse Nationale renvoie
-      `addresses?${new URLSearchParams({ q, limit: "50" })}`,
-      { cache: "no-store" },
-    );
-    return NextResponse.json(addresses);
+      params: { q, limit: 50 },
+    });
+    return NextResponse.json(data);
   } catch {
     return NextResponse.json(
       { message: "Recherche d'adresse indisponible" },
