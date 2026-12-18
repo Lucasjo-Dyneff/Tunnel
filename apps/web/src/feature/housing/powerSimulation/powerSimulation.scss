@@ -1,0 +1,261 @@
+@use "abstracts" as *;
+
+.app-power-simulation {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+
+  // Progression « Question 3 sur 7 »
+  &-progress {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    color: $dyneff-text-muted;
+
+    &__track {
+      height: 0.375rem;
+      border-radius: 9999px;
+      background-color: $dyneff-progress-track;
+      overflow: hidden;
+    }
+
+    &__bar {
+      height: 100%;
+      border-radius: inherit;
+      background-color: $dyneff-bg-primary;
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+  }
+
+  // Question : entrée douce à chaque changement d'étape
+  &-step {
+    animation: app-power-simulation-step-in 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+
+    &__hint {
+      margin-top: 0.25rem;
+      color: $dyneff-text-muted;
+    }
+
+    &__content {
+      margin-top: 1rem;
+    }
+  }
+
+  // Choix avec icône (réutilise les Card de l'app), 2 colonnes dès le mobile large
+  &-cards {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.625rem;
+
+    @include up(sm) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  // Choix compacts (nombre d'occupants, équipements annexes)
+  &-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.625rem;
+  }
+
+  &-option {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.75rem;
+    border: 1.5px solid $dyneff-bg-line;
+    border-radius: 14px;
+    background-color: transparent;
+    color: $dyneff-text-ink;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    text-align: center;
+    cursor: pointer;
+    transition:
+      border-color 0.2s ease,
+      background-color 0.2s ease,
+      box-shadow 0.25s ease,
+      transform 0.15s ease;
+
+    &:hover:not(&--selected) {
+      border-color: $dyneff-primary-line-strong;
+    }
+
+    &:active {
+      transform: scale(0.97);
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px $dyneff-primary-12;
+    }
+
+    &--selected {
+      border-color: $dyneff-bg-primary;
+      background-color: $dyneff-bg-primary-tint;
+      box-shadow: 0 0 0 3px $dyneff-primary-12;
+      color: $dyneff-bg-primary-deep;
+    }
+
+    // Case du choix multiple
+    &__box {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 1.125rem;
+      height: 1.125rem;
+      border-radius: 5px;
+      border: 1.5px solid $dyneff-bg-line;
+      background-color: $dyneff-bg-surface;
+      color: $dyneff-text-on-primary;
+    }
+
+    &--selected &__box {
+      border-color: $dyneff-bg-primary;
+      background-color: $dyneff-bg-primary;
+    }
+  }
+
+  &-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.625rem;
+    padding-top: 1rem;
+    border-top: 1px solid $dyneff-bg-line;
+  }
+
+  // Écran de résultat
+  &-result {
+    align-items: center;
+    text-align: center;
+
+    // Pastille de succès : apparition « pop » + halo qui s'étend en boucle
+    &__badge {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 3.5rem;
+      height: 3.5rem;
+      border-radius: 50%;
+      background-color: $dyneff-bg-green;
+      color: $dyneff-text-on-primary;
+      box-shadow: 0 10px 24px -10px rgba($dyneff-bg-green, 0.7);
+      animation: app-power-simulation-badge-pop 0.55s
+        cubic-bezier(0.34, 1.56, 0.64, 1) both;
+
+      &::before,
+      &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        border: 2px solid $dyneff-bg-green;
+        opacity: 0;
+        animation: app-power-simulation-halo 1.8s ease-out 0.35s infinite;
+      }
+
+      &::after {
+        animation-delay: 1.25s;
+      }
+
+      svg {
+        animation: app-power-simulation-check 0.4s ease-out 0.25s both;
+      }
+    }
+
+    &__eyebrow {
+      color: $dyneff-bg-green-deep;
+    }
+
+    &__power {
+      color: $dyneff-bg-primary-deep;
+      font-size: 3rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1;
+      animation: app-power-simulation-step-in 0.4s
+        cubic-bezier(0.34, 1.56, 0.64, 1);
+
+      span {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: $dyneff-text-muted;
+      }
+    }
+
+    &__text {
+      color: $dyneff-text-soft;
+    }
+
+    &__warning {
+      padding: 0.75rem;
+      border-radius: 0.75rem;
+      background-color: $dyneff-bg-warning-soft;
+      color: $dyneff-text-ink;
+    }
+
+    .app-power-simulation-actions {
+      align-self: stretch;
+    }
+  }
+}
+
+@keyframes app-power-simulation-badge-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.3) rotate(-20deg);
+  }
+
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes app-power-simulation-halo {
+  0% {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+}
+
+@keyframes app-power-simulation-check {
+  0% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes app-power-simulation-step-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-power-simulation *,
+  .app-power-simulation {
+    animation: none !important;
+    transition: none !important;
+  }
+}
