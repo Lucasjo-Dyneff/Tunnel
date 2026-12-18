@@ -36,6 +36,8 @@ type PersistentData = {
   lastName_holder: string;
   pdl: string;
   pce: string;
+  power: number | null;
+  tariffOption: "base" | "hphc" | null;
 };
 
 const empty: PersistentData = {
@@ -63,6 +65,8 @@ const empty: PersistentData = {
   iban: "",
   pdl: "",
   pce: "",
+  power: null,
+  tariffOption: null,
   firstName_holder: "",
   lastName_holder: "",
 };

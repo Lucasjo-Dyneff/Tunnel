@@ -39,6 +39,94 @@
     &-step {
       margin-top: 1.75rem;
 
+      &-power {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.625rem;
+        margin-top: 0.75rem;
+        margin-bottom: 1.5rem;
+
+        @include up(md) {
+          grid-template-columns: repeat(5, minmax(0, 1fr));
+        }
+
+        &__option {
+          display: flex;
+          align-items: baseline;
+          justify-content: center;
+          gap: 0.25rem;
+          padding: 0.75rem 0.5rem;
+          border: 1.5px solid $dyneff-bg-line;
+          border-radius: 14px;
+          background-color: transparent;
+          color: $dyneff-text-ink;
+          font-size: 1rem;
+          font-weight: 700;
+          letter-spacing: -0.01em;
+          cursor: pointer;
+          transition:
+            border-color 0.2s ease,
+            background-color 0.2s ease,
+            box-shadow 0.25s ease,
+            transform 0.15s ease;
+
+          &:hover:not(&--selected) {
+            border-color: $dyneff-primary-line-strong;
+          }
+
+          &:active {
+            transform: scale(0.97);
+          }
+
+          &:focus-visible {
+            outline: none;
+            box-shadow: 0 0 0 3px $dyneff-primary-12;
+          }
+
+          &--selected {
+            border-color: $dyneff-bg-primary;
+            background-color: $dyneff-bg-primary-tint;
+            box-shadow: 0 0 0 3px $dyneff-primary-12;
+            color: $dyneff-bg-primary-deep;
+          }
+        }
+
+        &__unit {
+          font-family: $font-inter;
+          font-size: 0.75rem;
+          font-weight: 500;
+          color: $dyneff-text-muted;
+        }
+
+        // « Du mal à choisir votre puissance ? » sous les cartes d'option
+        &-help {
+          display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+          gap: 0.25rem;
+          // Rapproche la ligne des cartes (qui ont 2rem de marge basse)
+          margin-top: -1.25rem;
+          margin-bottom: 2rem;
+          color: $dyneff-text-muted;
+
+          .dyneff-link {
+            padding: 0;
+            font-size: inherit;
+          }
+        }
+      }
+
+      &-subtitle {
+        display: block;
+        color: $dyneff-text-ink;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        &-power__option {
+          transition: none;
+        }
+      }
+
       &-container {
         display: flex;
         flex-direction: column;

@@ -8,10 +8,12 @@ import {
   Gauge,
   Info,
   MapPin,
+  Moon,
   Phone,
   RefreshCcw,
   ShieldCheck,
   Sparkles,
+  Sun,
   Zap,
 } from "lucide-react";
 import Card from "@/component/card/card";
@@ -23,9 +25,15 @@ import Checkbox from "@/component/checkbox/checkbox";
 import Button from "@/component/button/button";
 import StepSubmit from "@/component/stepSubmit/stepSubmit";
 import Bubble from "@/component/bubble/bubble";
+import Modal from "@/component/modal/modal";
+import PowerSimulation from "./powerSimulation/powerSimulation";
+import { POWER_STEPS } from "./powerSimulation/powerSimulation.calc";
 import { usePersistentData } from "@/provider/persistentData";
 import { getContentBlock } from "@/actions/contentBlocks.actions";
 import "./housing.scss";
+
+// Puissances souscrites proposées (kVA), pour l'électricité
+const POWERS = POWER_STEPS;
 
 export default function Housing() {
   const [rgbpd, setRgpd] = useState(false);
@@ -42,6 +50,17 @@ export default function Housing() {
   const [energy, setEnergy] = useState<"electricity" | "gas" | "dual" | null>(
     data.energy ?? null,
   );
+  const [power, setPower] = useState<number | null>(data.power ?? null);
+  const [tariffOption, setTariffOption] = useState<"base" | "hphc" | null>(
+    data.tariffOption ?? null,
+  );
+  const [powerSimulationOpen, setPowerSimulationOpen] = useState(false);
+  // Change à chaque ouverture : le parcours repart de la première question
+  const [powerSimulationRun, setPowerSimulationRun] = useState(0);
+  const openPowerSimulation = () => {
+    setPowerSimulationRun((run) => run + 1);
+    setPowerSimulationOpen(true);
+  };
 
   const [commissioning, setCommissioning] = useState<string | null>(null);
   const [stepMandat, setStepMandat] = useState("");
@@ -98,6 +117,8 @@ export default function Housing() {
       situation,
       consumption: estimate,
       energy,
+      power: needsPdl ? power : null,
+      tariffOption: needsPdl ? tariffOption : null,
     });
   };
 
@@ -218,9 +239,77 @@ export default function Housing() {
             </div>
           )}
 
+          {needsPdl && (
+            <>
+              <h2 className="dyneff-h4">Puissance à souscrire</h2>
+              <p className="dyneff-p-xs app-housing-main-step-p">
+                Choisissez la puissance adaptée à vos équipements électriques.
+              </p>
+              <div
+                className="app-housing-main-step-power"
+                role="radiogroup"
+                aria-label="Puissance à souscrire"
+              >
+                {POWERS.map((kva) => (
+                  <button
+                    key={kva}
+                    type="button"
+                    role="radio"
+                    aria-checked={power === kva}
+                    className={`app-housing-main-step-power__option ${
+                      power === kva
+                        ? "app-housing-main-step-power__option--selected"
+                        : ""
+                    }`}
+                    onClick={() => setPower(kva)}
+                  >
+                    {kva}
+                    <span className="app-housing-main-step-power__unit">
+                      kVA
+                    </span>
+                  </button>
+                ))}
+              </div>
+
+              <h3 className="dyneff-label app-housing-main-step-subtitle">
+                Option tarifaire
+              </h3>
+              <div className="app-housing-main-step-container">
+                <Card
+                  title="Base"
+                  subtitle="Même prix du kWh toute la journée"
+                  logo={Sun}
+                  active={tariffOption === "base"}
+                  onClick={() => setTariffOption("base")}
+                />
+                <Card
+                  title="Heures creuses"
+                  subtitle="kWh moins cher aux heures creuses"
+                  logo={Moon}
+                  active={tariffOption === "hphc"}
+                  onClick={() => setTariffOption("hphc")}
+                />
+              </div>
+              <p className="dyneff-p-xs app-housing-main-step-power-help">
+                Du mal à choisir votre puissance ?{" "}
+                <button
+                  type="button"
+                  className="dyneff-link"
+                  aria-haspopup="dialog"
+                  onClick={openPowerSimulation}
+                >
+                  Faites une simulation en 30 secondes
+                  <ArrowRight size={14} />
+                </button>
+              </p>
+            </>
+          )}
+
           {energy !== null && (
             <>
-              <h2 className="dyneff-h4">Estimation de votre consommation</h2>
+              <h2 className="dyneff-h4">
+                Estimation de votre consommation depuis
+              </h2>
               <p className="dyneff-p-xs app-housing-main-step-p">
                 Le compteur donne l'estimation la plus juste. L'adresse suffit
                 pour démarrer.
@@ -310,6 +399,7 @@ export default function Housing() {
               )}
             </>
           )}
+
           <div className="app-housing-main-step-rgbpd">
             <Checkbox
               className="app-housing-main-step-rgbpd__check"
@@ -357,6 +447,9 @@ export default function Housing() {
                 energy === null ||
                 situation === null ||
                 estimate === null ||
+                // Puissance et option tarifaire obligatoires dès qu'il y a de
+                // l'électricité (seule ou en duo)
+                (needsPdl && (power === null || tariffOption === null)) ||
                 !(form.firstName.length > 0) ||
                 !(form.lastName.length > 0) ||
                 (estimate === "address"
@@ -466,6 +559,21 @@ export default function Housing() {
         </Bubble>
       </div>
       <div className="app-housing-notices">{legalNotices}</div>
+
+      <Modal
+        open={powerSimulationOpen}
+        onClose={() => setPowerSimulationOpen(false)}
+        title="Simuler ma puissance"
+      >
+        <PowerSimulation
+          key={powerSimulationRun}
+          onResult={(result) => {
+            setPower(result.power);
+            setTariffOption(result.tariffOption);
+            setPowerSimulationOpen(false);
+          }}
+        />
+      </Modal>
     </div>
   );
 }
