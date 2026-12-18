@@ -87,9 +87,9 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    width: max-content;
+    flex-shrink: 0;
     width: 2.25rem;
-    height: 2.25rem;
+    aspect-ratio: 1;
     border-radius: 10px;
     color: $dyneff-text-orange;
     background-color: $dyneff-bg-peach;
