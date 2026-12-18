@@ -1,0 +1,102 @@
+@use "abstracts" as *;
+
+$modal-duration: 0.28s;
+$modal-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+.extranet-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background-color: rgba($dyneff-text-ink, 0.45);
+  backdrop-filter: blur(2px);
+
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity $modal-duration ease,
+    visibility 0s linear $modal-duration;
+
+  &--open {
+    opacity: 1;
+    visibility: visible;
+    transition:
+      opacity $modal-duration ease,
+      visibility 0s;
+  }
+
+  &-dialog {
+    display: flex;
+    flex-direction: column;
+    width: min(640px, 100%);
+    max-height: calc(100dvh - 2rem);
+    border: 1px solid $dyneff-bg-line;
+    border-radius: 22px;
+    background-color: $dyneff-bg-surface;
+    box-shadow: $dyneff-shadow-dropdown;
+    overflow: hidden;
+
+    transform: translateY(12px) scale(0.98);
+    transition: transform $modal-duration $modal-ease;
+  }
+
+  &--open &-dialog {
+    transform: none;
+  }
+
+  &-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.25rem 1.25rem 1.25rem 1.5rem;
+    border-bottom: 1px solid $dyneff-bg-line;
+  }
+
+  &-close {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: none;
+    border-radius: 10px;
+    background-color: $dyneff-bg-canvas;
+    color: $dyneff-text-ink;
+    cursor: pointer;
+    transition:
+      background-color 0.16s ease,
+      color 0.16s ease,
+      transform 0.15s ease;
+
+    &:hover {
+      background-color: $dyneff-bg-primary-tint;
+      color: $dyneff-bg-primary-deep;
+    }
+
+    &:active {
+      transform: scale(0.94);
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px $dyneff-primary-12;
+    }
+  }
+
+  &-body {
+    padding: 1.5rem;
+    overflow-y: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .extranet-modal,
+  .extranet-modal-dialog {
+    transition: none;
+  }
+}
