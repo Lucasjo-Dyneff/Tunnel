@@ -67,6 +67,7 @@ model Offer {
   commercialDescription String?
   order                 Int
   partnerId             String?
+  isProfessional        Boolean
   createdAt             DateTime @default(now())
   updatedAt             DateTime
   partner               Partner? @relation(fields: [partnerId], references: [id])

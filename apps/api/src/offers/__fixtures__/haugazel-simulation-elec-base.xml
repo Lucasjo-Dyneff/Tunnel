@@ -1,0 +1,514 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<ns127:invoice xmlns="http://www.haulogy.net/haugazel/portal" xmlns:ns2="http://www.haulogy.net/haugazel/standard/metering/v1" xmlns:ns3="http://www.haulogy.net/haugazel/standard/masterdataexport/v0" xmlns:ns4="http://www.haulogy.net/haugazel/standard/masterdataexport/v1" xmlns:ns5="http://www.haulogy.net/haugazel/standard/invoice/v1" xmlns:ns6="http://www.haulogy.net/haugazel/standard/invoice/v2" xmlns:ns7="http://haulogy.net/haugazel/model/process/v1" xmlns:ns8="http://haulogy.net/haugazel/model/deliverypoint/v1" xmlns:ns9="http://haulogy.net/haugazel/api/services/process/interfaces/v1" xmlns:ns10="http://haulogy.net/haugazel/model/contract/v1" xmlns:ns11="http://haulogy.net/haugazel/model/contract/detail/v1" xmlns:ns12="http://haulogy.net/haugazel/model/metering/instalmentestimate/v1" xmlns:ns13="http://haulogy.net/haugazel/model/metering/instalmentestimatevolume/v1" xmlns:ns14="http://haulogy.net/haugazel/model/contract/invoicing/v1" xmlns:ns15="http://haulogy.net/haugazel/model/common/address/v1" xmlns:ns16="http://haulogy.net/haugazel/model/contract/previouscontract/v1" xmlns:ns17="http://haulogy.net/haugazel/model/common/userfield/v1" xmlns:ns18="http://haulogy.net/haugazel/model/contract/contractuserfield/v1" xmlns:ns19="http://haulogy.net/haugazel/model/thirdparty/v1" xmlns:ns20="http://haulogy.net/haugazel/model/customer/v1" xmlns:ns21="http://haulogy.net/haugazel/model/rate/v1" xmlns:ns22="http://haulogy.net/haugazel/model/deliverypoint/index/v1" xmlns:ns23="http://haulogy.net/haugazel/model/metering/forcedestimate/v1" xmlns:ns24="http://haulogy.net/haugazel/model/metering/forcedestimatevolume/v1" xmlns:ns25="http://haulogy.net/haugazel/model/metering/contractualvolume/v1" xmlns:ns26="http://haulogy.net/haugazel/model/deliverypoint/contractedcapacity/v1" xmlns:ns27="http://haulogy.net/haugazel/model/deliverypoint/physicalcapacity/v1" xmlns:ns28="http://haulogy.net/haugazel/model/deliverypoint/limitedcapacity/v1" xmlns:ns29="http://haulogy.net/haugazel/model/deliverypoint/intervention/v1" xmlns:ns30="http://haulogy.net/haugazel/model/metering/estimate/v1" xmlns:ns31="http://haulogy.net/haugazel/model/common/enumeration/v1" xmlns:ns32="http://haulogy.net/haugazel/api/services/deliverypoint/interfaces/v1" xmlns:ns33="http://haulogy.net/haugazel/model/deliverypoint/configuration/v1" xmlns:ns34="http://haulogy.net/haugazel/model/priceshock/v1" xmlns:ns35="http://haulogy.net/haugazel/api/services/event/interfaces/v1" xmlns:ns36="http://haulogy.net/haugazel/model/discount/v1" xmlns:ns37="http://haulogy.net/haugazel/model/common/translation/v1" xmlns:ns38="http://haulogy.net/haugazel/api/services/discount/interfaces/v1" xmlns:ns39="http://haulogy.net/haugazel/model/message/v1" xmlns:ns40="http://haulogy.net/haugazel/api/services/message/interfaces/v1" xmlns:ns41="http://haulogy.net/haugazel/model/eventhistory/v1" xmlns:ns42="http://haulogy.net/haugazel/model/actor/v1" xmlns:ns43="http://haulogy.net/haugazel/model/actor/gridoperator/v1" xmlns:ns44="http://haulogy.net/haugazel/model/actor/supplier/v1" xmlns:ns45="http://haulogy.net/haugazel/model/actor/brp/v1" xmlns:ns46="http://haulogy.net/haugazel/api/services/rating/interfaces/v1" xmlns:ns47="http://haulogy.net/haugazel/model/common/types/v1" xmlns:ns48="http://haulogy.net/haugazel/model/eventuserfield/v1" xmlns:ns49="http://haulogy.net/haugazel/model/invoice/v1" xmlns:ns50="http://haulogy.net/haugazel/api/services/invoice/interfaces/v1" xmlns:ns51="http://haulogy.net/haugazel/model/event/v1" xmlns:ns52="http://haulogy.net/haugazel/model/process/bulkcrmprocesses/v1" xmlns:ns53="http://haulogy.net/haugazel/model/customer/detail/v1" xmlns:ns54="http://haulogy.net/haugazel/model/customer/company/v1" xmlns:ns55="http://haulogy.net/haugazel/model/customer/person/v1" xmlns:ns56="http://haulogy.net/haugazel/model/customer/contact/v1" xmlns:ns57="http://haulogy.net/haugazel/model/customer/userfield/v1" xmlns:ns58="http://haulogy.net/haugazel/model/customer/relation/v1" xmlns:ns59="http://haulogy.net/haugazel/model/customer/attestation/v1" xmlns:ns60="http://haulogy.net/pdfserver/services/template/interfaces/v1" xmlns:ns61="http://haulogy.net/haugazel/printshop/model/contract/v1" xmlns:ns62="http://haulogy.net/haugazel/printshop/model/common/identity/v1" xmlns:ns63="http://haulogy.net/haugazel/printshop/model/common/address/v1" xmlns:ns64="http://haulogy.net/haugazel/printshop/model/contract/energy/v1" xmlns:ns65="http://haulogy.net/haugazel/printshop/model/contract/deliveryPoint/v1" xmlns:ns66="http://haulogy.net/haugazel/printshop/model/common/activeEstimates/v1" xmlns:ns67="http://haulogy.net/haugazel/printshop/model/common/prepaymentPlanLines/v1" xmlns:ns68="http://haulogy.net/haugazel/printshop/model/contract/userfield/v1" xmlns:ns69="http://haulogy.net/haugazel/printshop/model/contract/initialindex/v1" xmlns:ns70="http://haulogy.net/haugazel/printshop/model/contract/physicalcapacities/v1" xmlns:ns71="http://haulogy.net/haugazel/printshop/model/contract/capacities/v1" xmlns:ns72="http://haulogy.net/haugazel/printshop/model/contract/supplierfreetexts/v1" xmlns:ns73="http://haulogy.net/haugazel/printshop/model/contract/totalRatePriceLine/v1" xmlns:ns74="http://haulogy.net/haugazel/printshop/model/contract/contractrenewal/v1" xmlns:ns75="http://haulogy.net/haugazel/printshop/model/contract/invoices/v1" xmlns:ns76="http://haulogy.net/haugazel/printshop/model/contract/consumptions/v1" xmlns:ns77="http://haulogy.net/haugazel/printshop/model/contract/photoVoltaicProduction/v1" xmlns:ns78="http://haulogy.net/haugazel/printshop/model/customer/userfield/v1" xmlns:ns79="http://haulogy.net/pdfserver/services/contract/interfaces/v1" xmlns:ns80="http://haulogy.net/haugazel/printshop/services/contract/interfaces/v1" xmlns:ns81="http://haulogy.net/haugazel/internalapi/model/masterdataexport/v1" xmlns:ns82="http://haulogy.net/haugazel/internalapi/model/invoice/v2" xmlns:ns83="http://haulogy.net/haugazel/synchronizer/model/cookbook/v1" xmlns:ns84="http://haulogy.net/haugazel/synchronizer/model/cookbook/common/v1" xmlns:ns85="http://haulogy.net/haugazel/synchronizer/model/common/common/v1" xmlns:ns86="http://haulogy.net/haugazel/synchronizer/model/cookbook/docGenerator/v1" xmlns:ns87="http://haulogy.net/haugazel/synchronizer/model/cookbook/finalisation/v1" xmlns:ns88="http://haulogy.net/haugazel/synchronizer/model/cookbook/event/v1" xmlns:ns89="http://haulogy.net/haugazel/synchronizer/model/propane/v0" xmlns:ns90="http://haulogy.net/haugazel/synchronizer/services/propane/interfaces/v0" xmlns:ns91="http://haulogy.net/haugazel/synchronizer/model/billing/v1" xmlns:ns92="http://haulogy.net/haugazel/synchronizer/services/billing/interfaces/v1" xmlns:ns93="http://haulogy.net/haugazel/model/process/supplystopprocess/v1" xmlns:ns94="http://haulogy.net/haugazel/model/metering/index/v1" xmlns:ns95="http://haulogy.net/haugazel/model/process/meteringrectification/v1" xmlns:ns96="http://haulogy.net/haugazel/model/common/document/v1" xmlns:ns97="http://haulogy.net/haugazel/model/process/meter/v1" xmlns:ns98="http://haulogy.net/haugazel/model/process/masterdatachangerequest/v1" xmlns:ns99="http://haulogy.net/haugazel/model/process/supplystartprocess/v1" xmlns:ns100="http://haulogy.net/haugazel/model/process/meteringrequest/v1" xmlns:ns101="http://haulogy.net/haugazel/model/process/masterdatachangeresult/v1" xmlns:ns102="http://haulogy.net/haugazel/model/contract/journal/v1" xmlns:ns103="http://haulogy.net/haugazel/api/services/contract/interfaces/v1" xmlns:ns104="http://haulogy.net/haugazel/model/contract/history/v1" xmlns:ns105="http://haulogy.net/haugazel/model/discount/v1/contractdiscount" xmlns:ns106="http://haulogy.net/haugazel/model/common/country/v1" xmlns:ns107="http://haulogy.net/haugazel/model/common/pagination/v1" xmlns:ns108="http://haulogy.net/haugazel/model/common/town/v1" xmlns:ns109="http://haulogy.net/haugazel/model/metering/consumption/v1" xmlns:ns110="http://haulogy.net/haugazel/api/services/metering/interfaces/v1" xmlns:ns111="http://haulogy.net/haugazel/model/parameter/parametervalue/v1" xmlns:ns112="http://haulogy.net/haugazel/api/services/referencedata/interfaces/v1" xmlns:ns113="http://haulogy.net/haugazel/model/parameter/product/v1" xmlns:ns114="http://haulogy.net/haugazel/model/invoice/line/v1" xmlns:ns115="http://haulogy.net/haugazel/model/invoice/contractPricesHistory/v1" xmlns:ns116="http://haulogy.net/haugazel/services/common/error/v1" xmlns:ns117="http://haulogy.net/haugazel/internalapi/services/invoice/interfaces/v2" xmlns:ns118="http://haulogy.net/haugazel/synchronizer/services/cookbook/interfaces/v1" xmlns:ns119="http://www.haulogy.net/haugazel/printshop/invoice" xmlns:ns120="http://haulogy.net/haugazel/model/invoice/line/ext/v1" xmlns:ns121="http://haulogy.net/haugazel/api/model/geography/areainfo/v1" xmlns:ns122="http://haulogy.net/haugazel/api/model/parameters/userfield/v1" xmlns:ns123="http://haulogy.net/haugazel/api/model/parameters/contract/v1" xmlns:ns124="http://haulogy.net/haugazel/api/model/parameters/estimate/v1" xmlns:ns125="http://haulogy.net/haugazel/api/model/parameters/deliverypoint/v1" xmlns:ns126="http://haulogy.net/haugazel/api/model/parameters/customer/v1" xmlns:ns127="http://haulogy.net/haugazel/api/services/tarifsimulation/interfaces/v1" xmlns:ns128="http://haulogy.net/haugazel/api/services/tarifsimulation/interfaces/v2" xmlns:ns129="http://haulogy.net/haugazel/api/services/externaluser/interfaces/portal" xmlns:ns130="http://haulogy.net/haugazel/api/services/contract/interfaces/portal" xmlns:ns131="http://haulogy.net/haugazel/api/services/document/interfaces/v1" xmlns:ns132="http://haulogy.net/haugazel/api/services/archive/interfaces/v1" xmlns:ns133="http://haulogy.net/haugazel/api/services/archive/interfaces/v2" xmlns:ns134="http://haulogy.net/haugazel/api/services/archive/interfaces/portal" xmlns:ns135="http://haulogy.net/haugazel/api/services/monitoring/interfaces/v1" xmlns:ns136="http://haulogy.net/haugazel/api/services/thirdpartyrelation/interfaces/v1" xmlns:ns137="http://haulogy.net/haugazel/api/services/customercontract/interfaces/v1" xmlns:ns138="http://haulogy.net/haugazel/api/services/metering/interfaces/portal" xmlns:ns139="http://haulogy.net/haugazel/api/services/invoice/interfaces/portal" xmlns:ns140="http://haulogy.net/haugazel/api/services/deliverypoint/interfaces/portal" xmlns:ns141="http://haulogy.net/haugazel/api/services/event/interfaces/portal" xmlns:ns142="http://haulogy.net/haugazel/api/services/reporting/interfaces/v1" xmlns:ns143="http://haulogy.net/haugazel/api/services/reporting/interfaces/portal" xmlns:ns144="http://haulogy.net/haugazel/api/services/customer/interfaces/v1" xmlns:ns145="http://haulogy.net/haugazel/api/services/customer/interfaces/portal" xmlns:ns146="http://haulogy.net/haugazel/synchronizer/services/invoice/interfaces/v0" xmlns:ns147="http://haulogy.net/haugazel/synchronizer/services/invoice/interfaces/v1" xmlns:ns148="http://haulogy.net/haugazel/synchronizer/services/invoice/interfaces/v2">
+    <ns127:resultFileType>simulation</ns127:resultFileType>
+    <ns127:properties>
+        <ns127:invoiceHeader>
+            <ns127:invoiceReference>SIM0293932</ns127:invoiceReference>
+            <ns127:periodStartDate>2026-12-18+01:00</ns127:periodStartDate>
+            <ns127:periodEndDate>2027-12-18+01:00</ns127:periodEndDate>
+            <ns127:validUntilDate>2026-12-31+01:00</ns127:validUntilDate>
+        </ns127:invoiceHeader>
+        <ns127:invoiceSummary>
+            <ns127:currency>EURO</ns127:currency>
+            <ns127:sign>+</ns127:sign>
+            <ns127:total>674.56</ns127:total>
+            <ns127:totalDet>0.00</ns127:totalDet>
+            <ns127:totalExt>0.00</ns127:totalExt>
+            <ns127:totalWithoutVAT>562.13</ns127:totalWithoutVAT>
+            <ns127:vat>112.43</ns127:vat>
+        </ns127:invoiceSummary>
+        <ns127:customer>
+            <ns127:individual>Y</ns127:individual>
+            <ns127:languageCode>FR</ns127:languageCode>
+            <ns127:firstName></ns127:firstName>
+            <ns127:lastName></ns127:lastName>
+        </ns127:customer>
+        <ns127:contract>
+            <ns127:contractCategoryCode>EL.BASE</ns127:contractCategoryCode>
+            <ns127:internalDeliveryCategoryCode>conso</ns127:internalDeliveryCategoryCode>
+            <ns127:effectiveStartDate>2026-12-18+01:00</ns127:effectiveStartDate>
+            <ns127:invoiceDeliveryMode>email</ns127:invoiceDeliveryMode>
+            <ns127:marketCode>EL</ns127:marketCode>
+            <ns127:productCode>Contrat+ Electricité online</ns127:productCode>
+            <ns127:supplierRef>17X000000974634S</ns127:supplierRef>
+            <ns127:subscriptionDate>2026-12-18+01:00</ns127:subscriptionDate>
+            <ns127:instalmentPeriodicityCode>1</ns127:instalmentPeriodicityCode>
+            <ns127:settlementPeriodicityCode>12</ns127:settlementPeriodicityCode>
+        </ns127:contract>
+        <ns127:deliveryPoint>
+            <ns127:city>MONTPELLIER</ns127:city>
+            <ns127:countryIso>FR</ns127:countryIso>
+            <ns127:postalCode>34000</ns127:postalCode>
+            <ns127:direction>CONSUMPTION</ns127:direction>
+            <ns127:grdCode>ENEDIS</ns127:grdCode>
+            <ns127:grdName>ENEDIS</ns127:grdName>
+            <ns127:regulator>CRE</ns127:regulator>
+            <ns127:switchingCategoryCode>YEAR</ns127:switchingCategoryCode>
+            <ns127:voltageLevelCode>L</ns127:voltageLevelCode>
+            <ns127:gridRateCode>BTINFCUST</ns127:gridRateCode>
+            <ns127:slpCode>RES1</ns127:slpCode>
+            <ns127:deliveryPointCategoryCode>C5</ns127:deliveryPointCategoryCode>
+            <ns127:complexBepaling>false</ns127:complexBepaling>
+            <ns127:verblijfsFunctie>false</ns127:verblijfsFunctie>
+        </ns127:deliveryPoint>
+        <ns127:estimates>
+            <ns30:estimate>
+                <ns30:value>2731</ns30:value>
+                <ns30:timeframeCode>TOTAL_HOUR</ns30:timeframeCode>
+            </ns30:estimate>
+        </ns127:estimates>
+    </ns127:properties>
+    <ns127:simulation>
+        <ns127:lines type="total">
+            <ns127:line number="1">
+                <ns127:amount>562.13</ns127:amount>
+                <ns127:beginDate>2024-01-01+01:00</ns127:beginDate>
+                <ns127:currency>EURO</ns127:currency>
+                <ns127:endDate>2027-12-17+01:00</ns127:endDate>
+                <ns127:text>Total facture</ns127:text>
+            </ns127:line>
+        </ns127:lines>
+        <ns127:lines type="detail-subscription">
+            <ns127:line number="1">
+                <ns127:amount>102.31</ns127:amount>
+                <ns127:beginDate>2026-12-18+01:00</ns127:beginDate>
+                <ns127:currency>EURO</ns127:currency>
+                <ns127:endDate>2027-12-17+01:00</ns127:endDate>
+                <ns127:quantity>1.00000000</ns127:quantity>
+                <ns127:text>Abonnement</ns127:text>
+                <ns127:unit>YEAR</ns127:unit>
+                <ns127:unitCode>YEAR</ns127:unitCode>
+                <ns127:unitPrice>102.31000000</ns127:unitPrice>
+                <ns127:unitPriceCurrency>EURO</ns127:unitPriceCurrency>
+                <ns127:vatRate>20</ns127:vatRate>
+            </ns127:line>
+        </ns127:lines>
+        <ns127:lines type="detail-energy">
+            <ns127:line number="1">
+                <ns127:amount>349.57</ns127:amount>
+                <ns127:beginDate>2026-12-18+01:00</ns127:beginDate>
+                <ns127:currency>EURO</ns127:currency>
+                <ns127:endDate>2027-12-17+01:00</ns127:endDate>
+                <ns127:quantity>2731.00000000</ns127:quantity>
+                <ns127:text>Consommation Base</ns127:text>
+                <ns127:unit>kWh</ns127:unit>
+                <ns127:unitCode>kWh</ns127:unitCode>
+                <ns127:unitPrice>0.12800000</ns127:unitPrice>
+                <ns127:unitPriceCurrency>EURO</ns127:unitPriceCurrency>
+                <ns127:vatRate>20</ns127:vatRate>
+            </ns127:line>
+            <ns127:line number="2">
+                <ns127:amount>136.28</ns127:amount>
+                <ns127:beginDate>2026-12-18+01:00</ns127:beginDate>
+                <ns127:currency>EURO</ns127:currency>
+                <ns127:endDate>2027-12-17+01:00</ns127:endDate>
+                <ns127:quantity>2731.00000000</ns127:quantity>
+                <ns127:text>Acheminement part variable (Base)</ns127:text>
+                <ns127:unit>kWh</ns127:unit>
+                <ns127:unitCode>kWh</ns127:unitCode>
+                <ns127:unitPrice>0.04990000</ns127:unitPrice>
+                <ns127:unitPriceCurrency>EURO</ns127:unitPriceCurrency>
+                <ns127:vatRate>20</ns127:vatRate>
+            </ns127:line>
+        </ns127:lines>
+        <ns127:lines type="detail-discount">
+            <ns127:line number="1">
+                <ns127:amount>-125.00</ns127:amount>
+                <ns127:beginDate>2024-01-01+01:00</ns127:beginDate>
+                <ns127:currency>EURO</ns127:currency>
+                <ns127:endDate>2024-12-31+01:00</ns127:endDate>
+                <ns127:quantity>1.00000000</ns127:quantity>
+                <ns127:text>BIENVENUE24 Remise de bienvenue (2)</ns127:text>
+                <ns127:unit>EURO</ns127:unit>
+                <ns127:unitCode>EURO</ns127:unitCode>
+                <ns127:unitPrice>-125.00000000</ns127:unitPrice>
+                <ns127:unitPriceCurrency>EURO</ns127:unitPriceCurrency>
+                <ns127:vatRate>20</ns127:vatRate>
+            </ns127:line>
+        </ns127:lines>
+        <ns127:lines type="detail-taxes">
+            <ns127:line number="1">
+                <ns127:amount>83.62</ns127:amount>
+                <ns127:beginDate>2026-12-18+01:00</ns127:beginDate>
+                <ns127:currency>EURO</ns127:currency>
+                <ns127:endDate>2027-12-17+01:00</ns127:endDate>
+                <ns127:quantity>2731.00000000</ns127:quantity>
+                <ns127:text>Contribution au Service Public de l'Electricité (CSPE)</ns127:text>
+                <ns127:unit>kWh</ns127:unit>
+                <ns127:unitCode>kWh</ns127:unitCode>
+                <ns127:unitPrice>0.03062000</ns127:unitPrice>
+                <ns127:unitPriceCurrency>EURO</ns127:unitPriceCurrency>
+                <ns127:vatRate>20</ns127:vatRate>
+            </ns127:line>
+            <ns127:line number="2">
+                <ns127:amount>15.35</ns127:amount>
+                <ns127:beginDate>2026-12-18+01:00</ns127:beginDate>
+                <ns127:currency>EURO</ns127:currency>
+                <ns127:endDate>2027-12-17+01:00</ns127:endDate>
+                <ns127:quantity>102.31000000</ns127:quantity>
+                <ns127:text>Contribution Tarifaire d'Acheminement (CTA)</ns127:text>
+                <ns127:unit>PERCENT</ns127:unit>
+                <ns127:unitCode>PERCENT</ns127:unitCode>
+                <ns127:unitPrice>0.15000000</ns127:unitPrice>
+                <ns127:unitPriceCurrency>EURO</ns127:unitPriceCurrency>
+                <ns127:vatRate>20</ns127:vatRate>
+            </ns127:line>
+        </ns127:lines>
+        <ns127:lines type="detail-nin-DGO-TGO">
+            <ns127:line number="1">
+                <ns127:amount>136.28</ns127:amount>
+                <ns127:beginDate>2026-12-18+01:00</ns127:beginDate>
+                <ns127:currency>EURO</ns127:currency>
+                <ns127:endDate>2027-12-17+01:00</ns127:endDate>
+                <ns127:quantity>2731.00000000</ns127:quantity>
+                <ns127:text>Distribution - Part proportionnelle (intégré à la consommation)</ns127:text>
+                <ns127:unit>kWh</ns127:unit>
+                <ns127:unitCode>kWh</ns127:unitCode>
+                <ns127:unitPrice>0.04990000</ns127:unitPrice>
+                <ns127:unitPriceCurrency>EURO</ns127:unitPriceCurrency>
+                <ns127:vatRate>20</ns127:vatRate>
+            </ns127:line>
+            <ns127:line number="2">
+                <ns127:amount>102.31</ns127:amount>
+                <ns127:beginDate>2026-12-18+01:00</ns127:beginDate>
+                <ns127:currency>EURO</ns127:currency>
+                <ns127:endDate>2027-12-17+01:00</ns127:endDate>
+                <ns127:quantity>1.00000000</ns127:quantity>
+                <ns127:text>Distribution - Part fixe (intégré à l'abonnement)</ns127:text>
+                <ns127:unit>EURO</ns127:unit>
+                <ns127:unitCode>EURO</ns127:unitCode>
+                <ns127:unitPrice>102.31000000</ns127:unitPrice>
+                <ns127:unitPriceCurrency>EURO</ns127:unitPriceCurrency>
+                <ns127:vatRate>20</ns127:vatRate>
+            </ns127:line>
+        </ns127:lines>
+        <ns127:lines type="detail-economy">
+            <ns127:line number="1">
+                <ns127:amount>0.00</ns127:amount>
+                <ns127:beginDate>2026-12-18+01:00</ns127:beginDate>
+                <ns127:currency>EURO</ns127:currency>
+                <ns127:endDate>2027-12-17+01:00</ns127:endDate>
+                <ns127:quantity>1.00000000</ns127:quantity>
+                <ns127:text>Mes économies - Part fixe</ns127:text>
+                <ns127:unit>EURO</ns127:unit>
+                <ns127:unitCode>EURO</ns127:unitCode>
+                <ns127:unitPrice>0.00000000</ns127:unitPrice>
+                <ns127:unitPriceCurrency>EURO</ns127:unitPriceCurrency>
+                <ns127:vatRate>20</ns127:vatRate>
+            </ns127:line>
+            <ns127:line number="2">
+                <ns127:amount>-349.57</ns127:amount>
+                <ns127:beginDate>2026-12-18+01:00</ns127:beginDate>
+                <ns127:currency>EURO</ns127:currency>
+                <ns127:endDate>2027-12-17+01:00</ns127:endDate>
+                <ns127:quantity>-1.00000000</ns127:quantity>
+                <ns127:text>Mes économies - Part proportionelle</ns127:text>
+                <ns127:unit>EURO</ns127:unit>
+                <ns127:unitCode>EURO</ns127:unitCode>
+                <ns127:unitPrice>349.57000000</ns127:unitPrice>
+                <ns127:unitPriceCurrency>EURO</ns127:unitPriceCurrency>
+                <ns127:vatRate>20</ns127:vatRate>
+            </ns127:line>
+        </ns127:lines>
+        <ns127:lines type="conditionDetail-ENERGY-HTT">
+            <ns127:line number="1">
+                <ns127:amount>349.57</ns127:amount>
+                <ns127:beginDate>2026-12-18+01:00</ns127:beginDate>
+                <ns127:currency>EURO</ns127:currency>
+                <ns127:endDate>2027-12-17+01:00</ns127:endDate>
+                <ns127:quantity>1.00000000</ns127:quantity>
+                <ns127:text>Prix du kWh HTT Base</ns127:text>
+                <ns127:totalAmount>419.48</ns127:totalAmount>
+                <ns127:totalUnitPrice>0.1536000</ns127:totalUnitPrice>
+                <ns127:unit>kWh</ns127:unit>
+                <ns127:unitCode>kWh</ns127:unitCode>
+                <ns127:unitPrice>0.12800000</ns127:unitPrice>
+                <ns127:unitPriceCurrency>EURO</ns127:unitPriceCurrency>
+            </ns127:line>
+        </ns127:lines>
+        <ns127:lines type="conditionDetail-ENERGY">
+            <ns127:line number="1">
+                <ns127:amount>433.19</ns127:amount>
+                <ns127:beginDate>2026-12-18+01:00</ns127:beginDate>
+                <ns127:currency>EURO</ns127:currency>
+                <ns127:endDate>2027-12-17+01:00</ns127:endDate>
+                <ns127:quantity>1.00000000</ns127:quantity>
+                <ns127:text>Prix du kWh HTVA Base</ns127:text>
+                <ns127:totalAmount>519.83</ns127:totalAmount>
+                <ns127:totalUnitPrice>0.1903440</ns127:totalUnitPrice>
+                <ns127:unit>kWh</ns127:unit>
+                <ns127:unitCode>kWh</ns127:unitCode>
+                <ns127:unitPrice>0.15862000</ns127:unitPrice>
+                <ns127:unitPriceCurrency>EURO</ns127:unitPriceCurrency>
+            </ns127:line>
+        </ns127:lines>
+        <ns127:lines type="conditionDetail-ENERGY+ADD-HTT">
+            <ns127:line number="1">
+                <ns127:amount>485.85</ns127:amount>
+                <ns127:beginDate>2026-12-18+01:00</ns127:beginDate>
+                <ns127:currency>EURO</ns127:currency>
+                <ns127:endDate>2027-12-17+01:00</ns127:endDate>
+                <ns127:quantity>1.00000000</ns127:quantity>
+                <ns127:text>Prix du kWh HTT Base</ns127:text>
+                <ns127:totalAmount>583.02</ns127:totalAmount>
+                <ns127:totalUnitPrice>0.2134800</ns127:totalUnitPrice>
+                <ns127:unit>kWh</ns127:unit>
+                <ns127:unitCode>kWh</ns127:unitCode>
+                <ns127:unitPrice>0.17790000</ns127:unitPrice>
+                <ns127:unitPriceCurrency>EURO</ns127:unitPriceCurrency>
+            </ns127:line>
+        </ns127:lines>
+        <ns127:lines type="conditionDetail-ENERGY+ADD">
+            <ns127:line number="1">
+                <ns127:amount>569.47</ns127:amount>
+                <ns127:beginDate>2026-12-18+01:00</ns127:beginDate>
+                <ns127:currency>EURO</ns127:currency>
+                <ns127:endDate>2027-12-17+01:00</ns127:endDate>
+                <ns127:quantity>1.00000000</ns127:quantity>
+                <ns127:text>Prix du kWh HTVA Base</ns127:text>
+                <ns127:totalAmount>683.36</ns127:totalAmount>
+                <ns127:totalUnitPrice>0.2502240</ns127:totalUnitPrice>
+                <ns127:unit>kWh</ns127:unit>
+                <ns127:unitCode>kWh</ns127:unitCode>
+                <ns127:unitPrice>0.20852000</ns127:unitPrice>
+                <ns127:unitPriceCurrency>EURO</ns127:unitPriceCurrency>
+            </ns127:line>
+        </ns127:lines>
+        <ns127:lines type="conditionDetail-ENERGY-ADD">
+            <ns127:line number="1">
+                <ns127:amount>136.28</ns127:amount>
+                <ns127:beginDate>2026-12-18+01:00</ns127:beginDate>
+                <ns127:currency>EURO</ns127:currency>
+                <ns127:endDate>2027-12-17+01:00</ns127:endDate>
+                <ns127:quantity>2731.00000000</ns127:quantity>
+                <ns127:text>Acheminement part variable (Base)</ns127:text>
+                <ns127:unit>kWh</ns127:unit>
+                <ns127:unitCode>kWh</ns127:unitCode>
+                <ns127:unitPrice>0.04990000</ns127:unitPrice>
+                <ns127:unitPriceCurrency>EURO</ns127:unitPriceCurrency>
+                <ns127:vatRate>20</ns127:vatRate>
+            </ns127:line>
+        </ns127:lines>
+        <ns127:lines type="conditionDetail-ENERGY-NIN-GF-V">
+            <ns127:line number="1">
+                <ns127:amount>136.28</ns127:amount>
+                <ns127:beginDate>2026-12-18+01:00</ns127:beginDate>
+                <ns127:currency>EURO</ns127:currency>
+                <ns127:endDate>2027-12-17+01:00</ns127:endDate>
+                <ns127:quantity>2731.00000000</ns127:quantity>
+                <ns127:text>dont acheminement Base</ns127:text>
+                <ns127:unit>kWh</ns127:unit>
+                <ns127:unitCode>kWh</ns127:unitCode>
+                <ns127:unitPrice>0.04990000</ns127:unitPrice>
+                <ns127:unitPriceCurrency>EURO</ns127:unitPriceCurrency>
+                <ns127:vatRate>20</ns127:vatRate>
+            </ns127:line>
+        </ns127:lines>
+        <ns127:lines type="stotal-subscription">
+            <ns127:line number="1">
+                <ns127:amount>102.31</ns127:amount>
+                <ns127:beginDate>2026-12-18+01:00</ns127:beginDate>
+                <ns127:currency>EURO</ns127:currency>
+                <ns127:endDate>2027-12-17+01:00</ns127:endDate>
+                <ns127:quantity>1.00000000</ns127:quantity>
+                <ns127:text>Abonnement</ns127:text>
+                <ns127:totalUnitPrice>122.7720000</ns127:totalUnitPrice>
+                <ns127:unit>EURO</ns127:unit>
+                <ns127:unitCode>EURO</ns127:unitCode>
+                <ns127:unitPrice>102.31000000</ns127:unitPrice>
+                <ns127:unitPriceCurrency>EURO</ns127:unitPriceCurrency>
+                <ns127:vatRate>20</ns127:vatRate>
+            </ns127:line>
+        </ns127:lines>
+        <ns127:lines type="stotal-energy">
+            <ns127:line number="1">
+                <ns127:amount>485.85</ns127:amount>
+                <ns127:beginDate>2026-12-18+01:00</ns127:beginDate>
+                <ns127:currency>EURO</ns127:currency>
+                <ns127:endDate>2027-12-17+01:00</ns127:endDate>
+                <ns127:quantity>5462.00000000</ns127:quantity>
+                <ns127:text>Consommation</ns127:text>
+                <ns127:totalUnitPrice>0.1067411</ns127:totalUnitPrice>
+                <ns127:unit>kWh</ns127:unit>
+                <ns127:unitCode>kWh</ns127:unitCode>
+                <ns127:unitPrice>0.08895090</ns127:unitPrice>
+                <ns127:unitPriceCurrency>EURO</ns127:unitPriceCurrency>
+                <ns127:vatRate>20</ns127:vatRate>
+            </ns127:line>
+        </ns127:lines>
+        <ns127:lines type="stotal-taxes">
+            <ns127:line number="1">
+                <ns127:amount>98.97</ns127:amount>
+                <ns127:beginDate>2026-12-18+01:00</ns127:beginDate>
+                <ns127:currency>EURO</ns127:currency>
+                <ns127:endDate>2027-12-17+01:00</ns127:endDate>
+                <ns127:quantity>1.00000000</ns127:quantity>
+                <ns127:text>Taxes locales et contributions</ns127:text>
+                <ns127:totalUnitPrice>118.7640000</ns127:totalUnitPrice>
+                <ns127:unit>EURO</ns127:unit>
+                <ns127:unitCode>EURO</ns127:unitCode>
+                <ns127:unitPrice>98.97000000</ns127:unitPrice>
+                <ns127:unitPriceCurrency>EURO</ns127:unitPriceCurrency>
+                <ns127:vatRate>20</ns127:vatRate>
+            </ns127:line>
+        </ns127:lines>
+        <ns127:lines type="stotal-economy">
+            <ns127:line number="1">
+                <ns127:amount>-349.57</ns127:amount>
+                <ns127:beginDate>2026-12-18+01:00</ns127:beginDate>
+                <ns127:currency>EURO</ns127:currency>
+                <ns127:endDate>2027-12-17+01:00</ns127:endDate>
+                <ns127:quantity>-1.00000000</ns127:quantity>
+                <ns127:text>Mes économies</ns127:text>
+                <ns127:totalUnitPrice>419.4840000</ns127:totalUnitPrice>
+                <ns127:unit>EURO</ns127:unit>
+                <ns127:unitCode>EURO</ns127:unitCode>
+                <ns127:unitPrice>349.57000000</ns127:unitPrice>
+                <ns127:unitPriceCurrency>EURO</ns127:unitPriceCurrency>
+                <ns127:vatRate>20</ns127:vatRate>
+            </ns127:line>
+        </ns127:lines>
+        <ns127:lines type="summary-ALL-F">
+            <ns127:line number="1">
+                <ns127:amount>-7.34</ns127:amount>
+                <ns127:beginDate>2024-01-01+01:00</ns127:beginDate>
+                <ns127:currency>EURO</ns127:currency>
+                <ns127:endDate>2027-12-17+01:00</ns127:endDate>
+                <ns127:text>Prix fixe</ns127:text>
+                <ns127:totalUnitPrice>-150.0000000</ns127:totalUnitPrice>
+                <ns127:unit></ns127:unit>
+                <ns127:unitCode></ns127:unitCode>
+                <ns127:unitPriceCurrency>EURO</ns127:unitPriceCurrency>
+                <ns127:vatRate>20</ns127:vatRate>
+            </ns127:line>
+        </ns127:lines>
+        <ns127:lines type="summary-ALL-V">
+            <ns127:line number="1">
+                <ns127:amount>569.47</ns127:amount>
+                <ns127:beginDate>2026-12-18+01:00</ns127:beginDate>
+                <ns127:currency>EURO</ns127:currency>
+                <ns127:endDate>2027-12-17+01:00</ns127:endDate>
+                <ns127:quantity>2731.00000000</ns127:quantity>
+                <ns127:text>Abonnement</ns127:text>
+                <ns127:totalUnitPrice>0.2502248</ns127:totalUnitPrice>
+                <ns127:unit>kWh</ns127:unit>
+                <ns127:unitCode>kWh</ns127:unitCode>
+                <ns127:unitPrice>0.20852070</ns127:unitPrice>
+                <ns127:unitPriceCurrency>EURO</ns127:unitPriceCurrency>
+                <ns127:vatRate>20</ns127:vatRate>
+            </ns127:line>
+        </ns127:lines>
+        <ns127:lines type="summary-ALL-F-WITHOUT-DSC">
+            <ns127:line number="1">
+                <ns127:amount>117.66</ns127:amount>
+                <ns127:beginDate>2026-12-18+01:00</ns127:beginDate>
+                <ns127:currency>EURO</ns127:currency>
+                <ns127:endDate>2027-12-17+01:00</ns127:endDate>
+                <ns127:text>Prix fixe sans avoirs</ns127:text>
+                <ns127:unit></ns127:unit>
+                <ns127:unitCode></ns127:unitCode>
+                <ns127:unitPriceCurrency>EURO</ns127:unitPriceCurrency>
+                <ns127:vatRate>20</ns127:vatRate>
+            </ns127:line>
+        </ns127:lines>
+        <ns127:lines type="summary-ALL-V-WITHOUT-TAX">
+            <ns127:line number="1">
+                <ns127:amount>1593.83</ns127:amount>
+                <ns127:beginDate>2026-12-18+01:00</ns127:beginDate>
+                <ns127:currency>EURO</ns127:currency>
+                <ns127:endDate>2027-12-17+01:00</ns127:endDate>
+                <ns127:quantity>10924.00000000</ns127:quantity>
+                <ns127:text>Abonnement sans taxes et contributions</ns127:text>
+                <ns127:totalUnitPrice>0.2134800</ns127:totalUnitPrice>
+                <ns127:unit>kWh</ns127:unit>
+                <ns127:unitCode>kWh</ns127:unitCode>
+                <ns127:unitPrice>0.14590170</ns127:unitPrice>
+                <ns127:unitPriceCurrency>EURO</ns127:unitPriceCurrency>
+                <ns127:vatRate>20</ns127:vatRate>
+            </ns127:line>
+        </ns127:lines>
+        <ns127:lines type="summary-DGO-TGO-SUP-TAX">
+            <ns127:line number="1">
+                <ns127:amount>687.13</ns127:amount>
+                <ns127:beginDate>2026-12-18+01:00</ns127:beginDate>
+                <ns127:currency>EURO</ns127:currency>
+                <ns127:endDate>2027-12-17+01:00</ns127:endDate>
+                <ns127:quantity>1.00000000</ns127:quantity>
+                <ns127:text>Electricité</ns127:text>
+                <ns127:totalUnitPrice>824.5500000</ns127:totalUnitPrice>
+                <ns127:unit>EURO</ns127:unit>
+                <ns127:unitCode>EURO</ns127:unitCode>
+                <ns127:unitPrice>687.13000000</ns127:unitPrice>
+                <ns127:unitPriceCurrency>EURO</ns127:unitPriceCurrency>
+                <ns127:vatRate>20</ns127:vatRate>
+            </ns127:line>
+        </ns127:lines>
+        <ns127:lines type="nin-stotal-DGO-TGO">
+            <ns127:line number="1">
+                <ns127:amount>238.59</ns127:amount>
+                <ns127:quantity>1.00000000</ns127:quantity>
+                <ns127:unit>EURO</ns127:unit>
+                <ns127:unitCode>EURO</ns127:unitCode>
+                <ns127:unitPrice>238.59000000</ns127:unitPrice>
+                <ns127:vatRate>20</ns127:vatRate>
+            </ns127:line>
+        </ns127:lines>
+        <ns127:lines type="nin-detail-DGO-TGO">
+            <ns127:line number="1">
+                <ns127:amount>136.28</ns127:amount>
+                <ns127:quantity>2731.00000000</ns127:quantity>
+                <ns127:unit>kWh</ns127:unit>
+                <ns127:unitCode>kWh</ns127:unitCode>
+                <ns127:unitPrice>0.04990000</ns127:unitPrice>
+                <ns127:vatRate>20</ns127:vatRate>
+            </ns127:line>
+            <ns127:line number="2">
+                <ns127:amount>102.31</ns127:amount>
+                <ns127:quantity>1.00000000</ns127:quantity>
+                <ns127:unit>EURO</ns127:unit>
+                <ns127:unitCode>EURO</ns127:unitCode>
+                <ns127:unitPrice>102.31000000</ns127:unitPrice>
+                <ns127:vatRate>20</ns127:vatRate>
+            </ns127:line>
+        </ns127:lines>
+        <ns127:lines type="nin-stotal-economy">
+            <ns127:line number="1">
+                <ns127:amount>-349.57</ns127:amount>
+                <ns127:quantity>-1.00000000</ns127:quantity>
+                <ns127:unit>EURO</ns127:unit>
+                <ns127:unitCode>EURO</ns127:unitCode>
+                <ns127:unitPrice>349.57000000</ns127:unitPrice>
+                <ns127:vatAmount>-69.91</ns127:vatAmount>
+                <ns127:vatRate>20</ns127:vatRate>
+            </ns127:line>
+        </ns127:lines>
+        <ns127:lines type="nin-detail-economy">
+            <ns127:line number="1">
+                <ns127:amount>0.00</ns127:amount>
+                <ns127:quantity>1.00000000</ns127:quantity>
+                <ns127:unit>EURO</ns127:unit>
+                <ns127:unitCode>EURO</ns127:unitCode>
+                <ns127:unitPrice>0.00000000</ns127:unitPrice>
+                <ns127:vatAmount>0.00</ns127:vatAmount>
+                <ns127:vatRate>20</ns127:vatRate>
+            </ns127:line>
+            <ns127:line number="2">
+                <ns127:amount>-349.57</ns127:amount>
+                <ns127:quantity>-1.00000000</ns127:quantity>
+                <ns127:unit>EURO</ns127:unit>
+                <ns127:unitCode>EURO</ns127:unitCode>
+                <ns127:unitPrice>349.57000000</ns127:unitPrice>
+                <ns127:vatAmount>-69.91</ns127:vatAmount>
+                <ns127:vatRate>20</ns127:vatRate>
+            </ns127:line>
+        </ns127:lines>
+        <ns127:vatLines>
+            <ns127:vatLine number="1">
+                <ns127:amount>562.13</ns127:amount>
+                <ns127:total>674.56</ns127:total>
+                <ns127:vatAmount>112.43</ns127:vatAmount>
+                <ns127:vatRate>20</ns127:vatRate>
+            </ns127:vatLine>
+        </ns127:vatLines>
+    </ns127:simulation>
+</ns127:invoice>
