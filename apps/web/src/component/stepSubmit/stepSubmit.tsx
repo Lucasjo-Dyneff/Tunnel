@@ -1,14 +1,21 @@
 "use client";
 
-import { ComponentProps, Suspense } from "react";
+import { ComponentProps, Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Button from "@/component/button/button";
 
 type StepSubmitProps = Omit<ComponentProps<typeof Button>, "onClick"> & {
   /** Page suivante du tunnel (parcours normal) */
   next: string;
-  /** Enregistre les données de la page, appelé avant la navigation */
-  onSave: () => void;
+  /**
+   * Enregistre les données de la page, appelé avant la navigation. S'il
+   * renvoie une promesse, la navigation attend sa fin. Renvoyer false reste
+   * sur la page (information à compléter avant de continuer…).
+   * `edit` : mode édition (?edit=true), retour à la signature ensuite.
+   */
+  onSave: (context: {
+    edit: boolean;
+  }) => void | boolean | Promise<void | boolean>;
 };
 
 const EDIT_LABEL = "Appliquer les modifications";
@@ -22,15 +29,22 @@ function SubmitButton({
   ...buttonProps
 }: StepSubmitProps & { edit: boolean }) {
   const router = useRouter();
+  const [saving, setSaving] = useState(false);
 
   return (
     <Button
       {...buttonProps}
       label={edit ? EDIT_LABEL : label}
-      onClick={() => {
-        onSave();
-        // Mode édition : retour direct à la signature au lieu de l'étape suivante
-        router.push(edit ? EDIT_RETURN : next);
+      disabled={buttonProps.disabled || saving}
+      onClick={async () => {
+        setSaving(true);
+        try {
+          if ((await onSave({ edit })) === false) return;
+          // Mode édition : retour direct à la signature au lieu de l'étape suivante
+          router.push(edit ? EDIT_RETURN : next);
+        } finally {
+          setSaving(false);
+        }
       }}
     />
   );

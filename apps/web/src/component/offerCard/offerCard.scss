@@ -6,6 +6,7 @@
   flex-direction: column;
   align-items: flex-start;
   width: 100%;
+  height: 100%;
   padding: 1.25rem;
   text-align: left;
   font: inherit;
@@ -17,7 +18,8 @@
   transition:
     border-color 0.2s ease,
     background-color 0.2s ease,
-    box-shadow 0.2s ease;
+    box-shadow 0.2s ease,
+    transform 0.25s ease;
 
   &:hover {
     border-color: $dyneff-primary-line-strong;
@@ -138,13 +140,136 @@
     line-height: 1.35;
   }
 
+  &-yearly {
+    margin-bottom: 1rem;
+  }
+
   &__info {
     width: 100%;
-    margin-top: 1rem;
+    // Poussé en bas de la carte : les infos restent alignées d'une carte à l'autre
+    margin-top: auto;
     padding-top: 0.875rem;
     border-top: 1px dashed $dyneff-bg-line;
     font-size: 0.875rem;
     line-height: 1.45;
     color: $dyneff-text-muted;
+  }
+
+  // Offre recommandée : bordure dégradée soleil → orange, fond chaud,
+  // ombre orangée, légère élévation et reflet qui balaie la carte
+  &--recommended {
+    border: 2px solid transparent;
+    background:
+      linear-gradient(
+          180deg,
+          $dyneff-bg-orange-soft 0%,
+          $dyneff-bg-surface 60%
+        )
+        padding-box,
+      linear-gradient(135deg, $dyneff-bg-sun, $dyneff-bg-orange 55%, #ff7043)
+        border-box;
+    box-shadow:
+      $dyneff-shadow-accent,
+      0 28px 56px -32px rgba($dyneff-bg-orange, 0.6);
+    transform: translateY(-2px);
+    animation: extranet-offerCard-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+
+    &:hover {
+      border-color: transparent;
+      transform: translateY(-5px);
+      box-shadow:
+        $dyneff-shadow-accent,
+        0 36px 64px -30px rgba($dyneff-bg-orange, 0.7);
+    }
+
+    // Reflet : bande claire qui traverse la carte toutes les quelques secondes
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      background: linear-gradient(
+        110deg,
+        transparent 35%,
+        rgba(#fff, 0.7) 50%,
+        transparent 65%
+      );
+      background-size: 250% 100%;
+      background-position: 150% 0;
+      animation: extranet-offerCard-shine 5s ease-in-out 0.6s infinite;
+    }
+
+    .extranet-offerCard-logo {
+      border-color: transparent;
+      color: $dyneff-text-on-primary;
+      background: linear-gradient(135deg, $dyneff-bg-sun, $dyneff-bg-orange);
+    }
+
+    .extranet-offerCard__info {
+      border-top-color: $dyneff-orange-line;
+    }
+
+    // Sélectionnée : bordure et icône passent au bleu, avec le halo de sélection
+    &.extranet-offerCard--selected {
+      background:
+        linear-gradient(
+            180deg,
+            $dyneff-bg-primary-tint 0%,
+            $dyneff-bg-surface 60%
+          )
+          padding-box,
+        linear-gradient(
+            135deg,
+            $dyneff-bg-primary,
+            $dyneff-bg-primary-deep
+          )
+          border-box;
+      box-shadow:
+        0 0 0 4px $dyneff-primary-12,
+        $dyneff-shadow-primary;
+
+      &:hover {
+        box-shadow:
+          0 0 0 4px $dyneff-primary-12,
+          $dyneff-shadow-primary;
+      }
+
+      .extranet-offerCard-logo {
+        background: linear-gradient(
+          135deg,
+          $dyneff-bg-primary,
+          $dyneff-bg-primary-deep
+        );
+      }
+
+      .extranet-offerCard__info {
+        border-top-color: $dyneff-primary-line;
+      }
+    }
+  }
+}
+
+@keyframes extranet-offerCard-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+  }
+}
+
+@keyframes extranet-offerCard-shine {
+  0% {
+    background-position: 150% 0;
+  }
+  35%,
+  100% {
+    background-position: -50% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .extranet-offerCard--recommended,
+  .extranet-offerCard--recommended::after {
+    animation: none;
   }
 }

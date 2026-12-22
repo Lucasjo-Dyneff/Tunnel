@@ -216,7 +216,12 @@ export default function PowerSimulation({
   const result = complete ? estimatePower(complete) : null;
 
   // Une question par étape : titre, contenu, réponse valide ?
-  const steps: { title: string; hint?: string; valid: boolean; content: ReactNode }[] = [
+  const steps: {
+    title: string;
+    hint?: string;
+    valid: boolean;
+    content: ReactNode;
+  }[] = [
     {
       title: "Quel est votre type de chauffage ?",
       valid: answers.heating !== undefined,
@@ -292,7 +297,10 @@ export default function PowerSimulation({
           }
           onChange={(event: ChangeEvent<HTMLInputElement>) => {
             setSurfaceTouched(true);
-            set("surface", event.target.value.replace(/[^\d]/g, "").slice(0, 4));
+            set(
+              "surface",
+              event.target.value.replace(/[^\d]/g, "").slice(0, 4),
+            );
           }}
         />
       ),

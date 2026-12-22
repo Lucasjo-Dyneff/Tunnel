@@ -1,0 +1,84 @@
+@use "abstracts" as *;
+
+.app-missing-info {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+
+  &__intro {
+    color: $dyneff-text-soft;
+  }
+
+  // Progression « Étape 2 sur 3 »
+  &-progress {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    color: $dyneff-text-muted;
+
+    &__track {
+      height: 0.375rem;
+      border-radius: 9999px;
+      background-color: $dyneff-progress-track;
+      overflow: hidden;
+    }
+
+    &__bar {
+      height: 100%;
+      border-radius: inherit;
+      background-color: $dyneff-bg-primary;
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+  }
+
+  // Étape : entrée douce à chaque changement
+  &-step {
+    animation: app-missing-info-step-in 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+
+    &__hint {
+      margin-top: 0.25rem;
+      color: $dyneff-text-muted;
+    }
+
+    &__content {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+  }
+
+  &-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    gap: 0.75rem;
+  }
+
+  &-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.625rem;
+    padding-top: 1rem;
+    border-top: 1px solid $dyneff-bg-line;
+  }
+}
+
+@keyframes app-missing-info-step-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-missing-info *,
+  .app-missing-info {
+    animation: none !important;
+    transition: none !important;
+  }
+}

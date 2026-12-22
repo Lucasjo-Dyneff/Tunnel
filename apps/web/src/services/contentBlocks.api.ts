@@ -4,8 +4,8 @@ import { apiClient, segment } from "@/lib/clientApi";
 
 /**
  * Appels à l'API Nest pour les blocs de contenu (serveur uniquement).
- * Depuis un composant client, passer par la Server Action
- * `getContentBlock` (src/actions/contentBlocks.actions.ts).
+ * Depuis un composant client : `getContentBlock` de src/requests/backend.ts
+ * (Route Handler /api/content-blocks/:reference).
  */
 export const contentBlocksApi = {
   get: (reference: string) =>

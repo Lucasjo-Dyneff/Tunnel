@@ -1,0 +1,101 @@
+@use "abstracts" as *;
+
+.app-offers-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0 0.75rem;
+  text-align: center;
+
+  &-spinner {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 4rem;
+    aspect-ratio: 1;
+    margin-bottom: 0.25rem;
+    border-radius: 50%;
+    background-color: $dyneff-bg-primary-soft;
+
+    &__ring {
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      border: 3px solid transparent;
+      border-top-color: $dyneff-bg-primary;
+      border-right-color: $dyneff-bg-orange;
+      animation: app-offers-loading-spin 0.9s linear infinite;
+    }
+
+    &__icon {
+      color: $dyneff-bg-primary-deep;
+      animation: app-offers-loading-pulse 1.4s ease-in-out infinite;
+    }
+  }
+
+  &__title {
+    margin: 0;
+    font-weight: 700;
+    color: $dyneff-text-ink;
+  }
+
+  &__text {
+    max-width: 26rem;
+    margin: 0;
+    color: $dyneff-text-muted;
+  }
+
+  // Barre indéterminée : un segment qui glisse de gauche à droite
+  &-bar {
+    position: relative;
+    width: min(18rem, 100%);
+    height: 6px;
+    margin-top: 0.5rem;
+    overflow: hidden;
+    border-radius: 999px;
+    background-color: $dyneff-bg-primary-soft;
+
+    &__fill {
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 40%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, $dyneff-bg-primary, $dyneff-bg-orange);
+      animation: app-offers-loading-slide 1.3s ease-in-out infinite;
+    }
+  }
+}
+
+@keyframes app-offers-loading-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes app-offers-loading-pulse {
+  50% {
+    transform: scale(1.15);
+  }
+}
+
+@keyframes app-offers-loading-slide {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-offers-loading-spinner__ring {
+    animation-duration: 2.5s;
+  }
+
+  .app-offers-loading-spinner__icon,
+  .app-offers-loading-bar__fill {
+    animation: none;
+  }
+}

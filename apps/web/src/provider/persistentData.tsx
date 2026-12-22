@@ -7,9 +7,23 @@ import {
   useEffect,
   useState,
 } from "react";
+import type {
+  MeterDetailsDto,
+  OfferEnergy,
+  SimulateOffersResponse,
+} from "@tunnel/shared";
 import type { Address } from "@/component/addressSelect/address.types";
 
-type PersistentData = {
+/** Offre retenue pour une énergie (prix issus de la simulation Haugazel) */
+export type SelectedOffer = {
+  id: string;
+  name: string;
+  haugazelCode: string;
+  monthlyTtc: number;
+  yearlyTtc: number;
+};
+
+export type PersistentData = {
   firstName: string;
   lastName: string;
   email: string;
@@ -21,14 +35,15 @@ type PersistentData = {
   energy: "electricity" | "gas" | "dual" | null;
   situation: "change" | "movedIn" | null;
   consumption: "address" | "meter" | null;
-  offer: {
-    id: string;
-    title: string;
-    subtitle: string;
-    monthlyPrice: string;
-    yearlyPrice: string;
-    info: string;
+  /** Offres choisies, une par énergie souscrite */
+  offers: {
+    electricity: SelectedOffer | null;
+    gas: SelectedOffer | null;
   };
+  /** Token du partenaire (?partner= dans l'URL d'arrivée) */
+  partnerToken: string | null;
+  /** Consommation de gaz annuelle déclarée (kWh), sans n° de PCE */
+  gasKwh: number | null;
   billing_address: Address | null;
   start_contract: string;
   iban: string;
@@ -38,6 +53,25 @@ type PersistentData = {
   pce: string;
   power: number | null;
   tariffOption: "base" | "hphc" | null;
+  /**
+   * Données des compteurs lues chez le distributeur (Energycom) à la
+   * validation de la page logement, changement de fournisseur uniquement
+   */
+  meters: {
+    electricity: MeterDetailsDto | null;
+    gas: MeterDetailsDto | null;
+  };
+  /**
+   * Offres calculées au clic sur « Voir mon prix » (page logement), reprises
+   * par la page des offres sans nouveau calcul. `key` : demandes envoyées,
+   * pour vérifier qu'elles correspondent toujours aux réponses du client.
+   * null par énergie : calcul impossible (la page des offres propose de
+   * réessayer).
+   */
+  offerResults: {
+    key: string;
+    results: Partial<Record<OfferEnergy, SimulateOffersResponse | null>>;
+  } | null;
 };
 
 const empty: PersistentData = {
@@ -52,14 +86,9 @@ const empty: PersistentData = {
   energy: null,
   situation: null,
   consumption: null,
-  offer: {
-    id: "",
-    title: "",
-    subtitle: "",
-    monthlyPrice: "",
-    yearlyPrice: "",
-    info: "",
-  },
+  offers: { electricity: null, gas: null },
+  partnerToken: null,
+  gasKwh: null,
   billing_address: null,
   start_contract: "",
   iban: "",
@@ -67,6 +96,8 @@ const empty: PersistentData = {
   pce: "",
   power: null,
   tariffOption: null,
+  meters: { electricity: null, gas: null },
+  offerResults: null,
   firstName_holder: "",
   lastName_holder: "",
 };

@@ -63,7 +63,7 @@ export default function OfferCard({
         <span className="dyneff-price">{monthlyPrice}</span>
         <span className="extranet-offerCard-price__unit">/ mois</span>
       </p>
-      <p className="dyneff-p-xs">soit {yearlyPrice} TTC / an</p>
+      <p className="dyneff-p-xs extranet-offerCard-yearly">soit {yearlyPrice} TTC / an</p>
 
       <p className="extranet-offerCard__info">{info}</p>
     </button>

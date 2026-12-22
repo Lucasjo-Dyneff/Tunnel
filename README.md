@@ -2,11 +2,11 @@
 
 Monorepo **Turborepo + pnpm** :
 
-| Dossier             | Contenu                                                  | Port |
-| ------------------- | -------------------------------------------------------- | ---- |
-| `apps/web`          | Next.js 16 (App Router, SCSS)                            | 3000 |
-| `apps/api`          | NestJS 12 (config validée par zod, Prisma)               | 3001 |
-| `packages/database` | Schéma Prisma 7 + client partagé (`@tunnel/database`)    | —    |
+| Dossier             | Contenu                                               | Port |
+| ------------------- | ----------------------------------------------------- | ---- |
+| `apps/web`          | Next.js 16 (App Router, SCSS)                         | 3000 |
+| `apps/api`          | NestJS 12 (config validée par zod, Prisma)            | 3001 |
+| `packages/database` | Schéma Prisma 7 + client partagé (`@tunnel/database`) | —    |
 
 PostgreSQL tourne via Docker (`docker-compose.yml`). Il n'y a pas d'authentification.
 
@@ -107,5 +107,34 @@ configuration invalide empêche l'API de démarrer.
 - `apps/web/.env.local` : `API_URL`, lue **uniquement côté serveur**.
 
 Les données viennent de la base PostgreSQL, via Prisma (voir « Base de données »).
-La seule API externe est la Base Adresse Nationale (`ADDRESS_FR_API_URL`), appelée
-par l'API NestJS pour l'autocomplétion des adresses (`apps/api/src/address/ban.client.ts`).
+L'API NestJS appelle trois services externes :
+
+| Service                | Variables            | Rôle                                                                                  |
+| ---------------------- | -------------------- | ------------------------------------------------------------------------------------- |
+| Base Adresse Nationale | `ADDRESS_FR_API_URL` | Autocomplétion des adresses (`apps/api/src/address/ban.client.ts`)                    |
+| Haugazel (CRM Haulogy) | `HAUGAZEL_*`         | Catalogue des produits et simulation de prix (`apps/api/src/offers/haugazel/`)        |
+| Energycom (Haulogy)    | `ENERGYCOM_*`        | Données d'un compteur PDL / PCE chez Enedis / GRDF (`apps/api/src/offers/energycom/`) |
+
+## Offres proposées (parcours particulier)
+
+`POST /offers/simulate` (`apps/api/src/offers/`) reprend la méthode du tunnel
+Symfony, une énergie par appel :
+
+1. **Partenaire** : celui du lien `?partner=<token>`, sinon le partenaire
+   `isDefault`.
+2. **Offres** : celles du partenaire en base pour l'énergie (codes `E-…` /
+   `G-…`), sans les offres `C4`, dans l'ordre du back-office.
+3. **Haugazel** : ne restent que les produits liés, dans le CRM, au code de
+   souscription du partenaire **et** au profil particulier (`60003`).
+4. **Logement** : avec un n° de compteur (changement de fournisseur pour
+   l'électricité), données d'Energycom ; sinon puissance / option ou usage du
+   gaz déclarés. Les règles (catégorie de contrat, option tarifaire, profil de
+   consommation, consommations type) sont dans `particulier-profile.ts`.
+5. **Prix** : une simulation Haugazel par offre ; une offre non chiffrable est
+   retirée, une commune hors zone arrête la simulation. Mensualité = total
+   annuel / 11 (11 mensualités puis une régularisation).
+
+Le front l'appelle via `simulateOffers` (`apps/web/src/requests/backend.ts`),
+qui passe par le Route Handler `/api/offers/simulate`. Les lectures du back
+n'utilisent pas de Server Actions : Next les exécute une par une, un appel
+lent bloquerait tous les autres.

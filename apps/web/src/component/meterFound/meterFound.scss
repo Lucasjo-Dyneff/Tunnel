@@ -1,0 +1,106 @@
+@use "abstracts" as *;
+
+.extranet-meterFound {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  padding: 1.125rem 1.25rem;
+  border: 1px solid $dyneff-green-line;
+  border-radius: 16px;
+  background-color: $dyneff-bg-green-soft;
+  animation: extranet-meterFound-in 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+
+  &-title {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    margin: 0;
+    font-size: 1.0625rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: $dyneff-bg-green-deep;
+
+    &__icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      width: 1.5rem;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background-color: $dyneff-bg-green;
+      color: $dyneff-text-on-primary;
+    }
+  }
+
+  &-list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    column-gap: 2rem;
+    margin: 0;
+
+    @include up(md) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      // Remplissage par colonne : 2 lignes par colonne
+      grid-template-rows: repeat(2, auto);
+      grid-auto-flow: column;
+    }
+  }
+
+  &-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.5rem 0;
+    border-bottom: 1px dashed $dyneff-green-line;
+    font-size: 0.9375rem;
+
+    &__label {
+      color: $dyneff-text-muted;
+    }
+
+    &__value {
+      margin: 0;
+      font-weight: 700;
+      text-align: right;
+      color: $dyneff-bg-green-deep;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  &-reject {
+    align-self: flex-start;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    color: $dyneff-bg-primary-deep;
+    cursor: pointer;
+
+    &:hover {
+      text-decoration: underline;
+    }
+
+    &:focus-visible {
+      outline: 2px solid $dyneff-bg-primary;
+      outline-offset: 2px;
+      border-radius: 4px;
+    }
+  }
+}
+
+@keyframes extranet-meterFound-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .extranet-meterFound {
+    animation: none;
+  }
+}
