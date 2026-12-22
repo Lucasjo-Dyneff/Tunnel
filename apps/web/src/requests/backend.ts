@@ -1,5 +1,6 @@
 import type {
   ContentBlockDto,
+  MeterAddressDto,
   MeterDetailsDto,
   MeterLookupResponse,
   MeterSummaryDto,
@@ -7,6 +8,7 @@ import type {
   SimulateOffersRequest,
   SimulateOffersResponse,
 } from "@tunnel/shared";
+import type { Address } from "@/component/addressSelect/address.types";
 
 /*
  * Lectures du back depuis les composants client, via les Route Handlers de
@@ -71,6 +73,28 @@ export async function getMeterDetails(
     details: true,
   });
   return result?.status === "found" ? result.meter : null;
+}
+
+/**
+ * Adresse du logement d'un compteur, au format de l'API adresse (celui de
+ * AddressSelect). Le distributeur ne renvoie que rue / code postal / ville :
+ * on la retrouve dans la Base Adresse Nationale. null si introuvable.
+ */
+export async function findMeterAddress(
+  meterAddress: MeterAddressDto,
+): Promise<Address | null> {
+  const { street, postcode, city } = meterAddress;
+  if (!street) return null;
+  const q = [street, postcode, city].filter(Boolean).join(" ");
+  const results = await request<Address[]>(
+    `/api/addresses?${new URLSearchParams({ q })}`,
+  );
+  if (!results?.length) return null;
+  // La BAN classe par pertinence : on garde la première du bon code postal
+  return (
+    results.find((address) => !postcode || address.postcode === postcode) ??
+    null
+  );
 }
 
 /** Résultat d'une simulation, ou null si elle n'a pas pu être faite */

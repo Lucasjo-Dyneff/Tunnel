@@ -20,8 +20,9 @@ import Bubble from "@/component/bubble/bubble";
 import "./informations.scss";
 
 // Date du jour au format attendu par <input type="date"> (AAAA-MM-JJ), en heure locale
-function today() {
+function today(addDays = 0) {
   const d = new Date();
+  d.setDate(d.getDate() + addDays);
   const pad = (n: number) => String(n).padStart(2, "0");
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
@@ -29,7 +30,12 @@ function today() {
 // La date dépend du fuseau de l'utilisateur : on ne la lit que côté client.
 // Côté serveur (prérendu) on renvoie "" pour ne pas figer l'heure du build.
 const noSubscribe = () => () => {};
-const useToday = () => useSyncExternalStore(noSubscribe, today, () => "");
+const useToday = (addDays = 0) =>
+  useSyncExternalStore(
+    noSubscribe,
+    () => today(addDays),
+    () => "",
+  );
 
 // "2026-12-02" → "02/12/2026"
 const formatDate = (iso: string) => iso.split("-").reverse().join("/");
@@ -96,8 +102,12 @@ export default function InformationsFeature() {
   const [dateMonth, setDateMonth] = useState<"5" | "15" | null>(
     data.withholding,
   );
+
+  // démarrage anticipé
+  const [earlyStart, setEarlyStart] = useState(5);
+
   const [demand, setDemand] = useState(false);
-  const minDate = useToday();
+  const minDate = useToday(earlyStart);
 
   // Adresse enregistrée avant l'obligation du numéro : on la refuse aussi
   const meterError = !data.address
@@ -132,6 +142,11 @@ export default function InformationsFeature() {
             ? value.trim()
             : value;
     setForm((prev) => ({ ...prev, [name]: formatted }));
+  };
+
+  const handleEarlyStart = () => {
+    setDemand(!demand);
+    setEarlyStart(demand ? 5 : 15);
   };
 
   // AddressSelect renvoie l'adresse choisie (ou null), pas un événement d'input
@@ -363,6 +378,24 @@ export default function InformationsFeature() {
             message={startDateError}
             required
           />
+
+          <Bubble
+            title="Démarrage anticipé : date choisie entre J+5 et J+15"
+            type="warning"
+            className="app-informations-main-container-early"
+          >
+            <Checkbox
+              label="Je demande expressément le traitement avant la fin du délai de rétractation."
+              checked={demand}
+              onChange={handleEarlyStart}
+            />
+            <p className="app-informations-main-container-warn dyneff-p-xs">
+              Vous disposez de 14 jours pour vous rétracter (art. L221-18). Si
+              le contrat commence à votre demande avant la fin du délai, vous
+              restez redevable de l'énergie effectivement consommée jusqu'à la
+              rétractation.
+            </p>
+          </Bubble>
         </div>
 
         <div className="app-informations-main-container">
@@ -418,23 +451,6 @@ export default function InformationsFeature() {
         </div>
 
         <div className="app-informations-main-container">
-          <Bubble
-            title="Démarrage anticipé : date choisie entre J+5 et J+15"
-            type="warning"
-          >
-            <Checkbox
-              label="Je demande expressément le traitement avant la fin du délai de rétractation."
-              checked={demand}
-              onChange={setDemand}
-            />
-            <p className="app-informations-main-container-warn dyneff-p-xs">
-              Vous disposez de 14 jours pour vous rétracter (art. L221-18). Si
-              le contrat commence à votre demande avant la fin du délai, vous
-              restez redevable de l'énergie effectivement consommée jusqu'à la
-              rétractation.
-            </p>
-          </Bubble>
-
           <div className="app-informations-main-container-other">
             <div>
               <h3 className="dyneff-h5">

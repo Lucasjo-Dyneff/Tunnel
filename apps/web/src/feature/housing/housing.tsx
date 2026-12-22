@@ -47,6 +47,7 @@ import {
 } from "@/provider/persistentData";
 import {
   checkMeter,
+  findMeterAddress,
   getContentBlock,
   getMeterDetails,
   simulateOffers,
@@ -275,11 +276,17 @@ export default function Housing() {
           ])
         : [null, null];
 
+      const meterAddress = (electricityMeter ?? gasMeter)?.address;
+      const meterHousing = meterAddress
+        ? await findMeterAddress(meterAddress)
+        : null;
+
       const patch: Partial<PersistentData> = {
         firstName: form.firstName,
         lastName: form.lastName,
         address:
-          needsAddress || declared.includes("address") ? form.address : null,
+          meterHousing ??
+          (needsAddress || declared.includes("address") ? form.address : null),
         // On ne garde que les numéros utiles à l'énergie choisie
         pdl: estimate === "meter" && needsPdl ? form.pdl : "",
         pce: estimate === "meter" && needsPce ? form.pce : "",
