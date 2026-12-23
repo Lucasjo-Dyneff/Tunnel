@@ -60,6 +60,7 @@ export default function Modal({
   title,
   children,
   dismissible = true,
+  square = false,
 }: {
   open: boolean;
   /** Non appelé si la modale n'est pas fermable */
@@ -71,6 +72,8 @@ export default function Modal({
    * La modale se ferme seulement quand le parent passe `open` à false.
    */
   dismissible?: boolean;
+  /** Boîte carrée, contenu centré (modale de chargement) */
+  square?: boolean;
 }) {
   const isClient = useIsClient();
   const titleId = useId();
@@ -136,7 +139,7 @@ export default function Modal({
     >
       <div
         ref={dialogRef}
-        className="extranet-modal-dialog"
+        className={`extranet-modal-dialog ${square ? "extranet-modal-dialog--square" : ""}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}

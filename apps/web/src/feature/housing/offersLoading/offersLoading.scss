@@ -13,9 +13,9 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 4rem;
+    width: 5.5rem;
     aspect-ratio: 1;
-    margin-bottom: 0.25rem;
+    margin-bottom: 0.75rem;
     border-radius: 50%;
     background-color: $dyneff-bg-primary-soft;
 
@@ -47,25 +47,6 @@
     color: $dyneff-text-muted;
   }
 
-  // Barre indéterminée : un segment qui glisse de gauche à droite
-  &-bar {
-    position: relative;
-    width: min(18rem, 100%);
-    height: 6px;
-    margin-top: 0.5rem;
-    overflow: hidden;
-    border-radius: 999px;
-    background-color: $dyneff-bg-primary-soft;
-
-    &__fill {
-      position: absolute;
-      inset: 0 auto 0 0;
-      width: 40%;
-      border-radius: inherit;
-      background: linear-gradient(90deg, $dyneff-bg-primary, $dyneff-bg-orange);
-      animation: app-offers-loading-slide 1.3s ease-in-out infinite;
-    }
-  }
 }
 
 @keyframes app-offers-loading-spin {
@@ -80,22 +61,12 @@
   }
 }
 
-@keyframes app-offers-loading-slide {
-  from {
-    transform: translateX(-100%);
-  }
-  to {
-    transform: translateX(250%);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .app-offers-loading-spinner__ring {
     animation-duration: 2.5s;
   }
 
-  .app-offers-loading-spinner__icon,
-  .app-offers-loading-bar__fill {
+  .app-offers-loading-spinner__icon {
     animation: none;
   }
 }

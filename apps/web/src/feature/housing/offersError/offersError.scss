@@ -1,0 +1,68 @@
+@use "abstracts" as *;
+
+.app-offers-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0 0.75rem;
+  text-align: center;
+
+  &-badge {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 5.5rem;
+    aspect-ratio: 1;
+    margin-bottom: 0.75rem;
+    border-radius: 50%;
+    background-color: $dyneff-bg-error-soft;
+
+    // Anneau rouge fixe autour du rond (pendant du rond qui tourne du chargement)
+    &__halo {
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      border: 3px solid $dyneff-bg-error;
+      animation: app-offers-error-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1)
+        both;
+    }
+
+    &__icon {
+      color: $dyneff-bg-error;
+      animation: app-offers-error-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1)
+        0.1s both;
+    }
+  }
+
+  &__title {
+    margin: 0;
+    font-weight: 700;
+    color: $dyneff-bg-error;
+  }
+
+  &__text {
+    max-width: 26rem;
+    margin: 0 0 0.5rem;
+    color: $dyneff-text-muted;
+  }
+}
+
+@keyframes app-offers-error-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-offers-error-badge__halo,
+  .app-offers-error-badge__icon {
+    animation: none;
+  }
+}

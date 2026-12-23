@@ -52,6 +52,19 @@ $modal-ease: cubic-bezier(0.22, 1, 0.36, 1);
     transform: none;
   }
 
+  // Boîte carrée : le côté tient dans la fenêtre, le contenu est centré
+  &-dialog--square {
+    width: min(28rem, 100%, calc(100dvh - 2rem));
+    aspect-ratio: 1;
+
+    .extranet-modal-body {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+  }
+
   &-header {
     display: flex;
     align-items: center;
