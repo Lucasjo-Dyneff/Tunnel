@@ -11,6 +11,7 @@ import {
   HaugazelSimulationError,
   type HaugazelClient,
 } from './haugazel/haugazel.client.js';
+import type { OfferProbeService } from './offer-probe.service.js';
 import { OffersService } from './offers.service.js';
 
 const fixture = (name: string) =>
@@ -66,6 +67,17 @@ function setup(options: { simulate?: (body: string) => Promise<string> } = {}) {
     simulate: vi.fn(options.simulate ?? (async () => SIMULATION)),
   };
   const energycom = { deliveryPoint: vi.fn() };
+  // Test des offres à remise : par défaut, tout se signe
+  const probe = {
+    isSignable: vi.fn(
+      async (_input: {
+        offer: { haugazelCode: string };
+        energy: string;
+        postcode: string;
+        city: string;
+      }) => true,
+    ),
+  };
   const config = {
     get: (key: string) =>
       key.endsWith('SUPPLIER_ID') ? 'SUPPLIER' : undefined,
@@ -76,8 +88,9 @@ function setup(options: { simulate?: (body: string) => Promise<string> } = {}) {
     haugazel as unknown as HaugazelClient,
     energycom as unknown as EnergycomClient,
     config as unknown as ConfigService<Env, true>,
+    probe as unknown as OfferProbeService,
   );
-  return { service, prisma, haugazel, energycom };
+  return { service, prisma, haugazel, energycom, probe };
 }
 
 const declaredElectricity: SimulateOffersRequest = {
@@ -137,6 +150,61 @@ describe('OffersService', () => {
       postcode: '34000',
       city: 'Montpellier',
     });
+  });
+
+  it("masque une offre à remise dont le contrat de test n'aboutit pas", async () => {
+    const { service, probe } = setup();
+    probe.isSignable.mockImplementation(
+      async ({ offer }) =>
+        offer.haugazelCode !== 'E-PART-OPEN',
+    );
+
+    const result = await service.simulate(declaredElectricity);
+
+    expect(result.status).toBe('ok');
+    if (result.status !== 'ok') return;
+    expect(result.offers.map((o) => o.haugazelCode)).toEqual([
+      'E-PART-OPEN-2',
+      'E-PART-C4',
+    ]);
+    // Un test par offre chiffrée
+    expect(probe.isSignable).toHaveBeenCalledTimes(3);
+    expect(probe.isSignable.mock.calls[0]?.[0]).toMatchObject({
+      energy: 'electricity',
+      postcode: '34000',
+      city: 'Montpellier',
+    });
+  });
+
+  it('recommande une offre visible quand la première est masquée', async () => {
+    const { service, probe } = setup();
+    probe.isSignable.mockImplementation(
+      async ({ offer }) =>
+        offer.haugazelCode !== 'E-PART-OPEN-2',
+    );
+
+    const result = await service.simulate(declaredElectricity);
+
+    if (result.status !== 'ok') throw new Error('simulation attendue');
+    expect(result.offers.filter((o) => o.recommended)).toHaveLength(1);
+    expect(result.offers.map((o) => o.haugazelCode)).not.toContain(
+      'E-PART-OPEN-2',
+    );
+  });
+
+  it('éprouve chaque offre proposée, avec ou sans remise', async () => {
+    const withoutDiscount = SIMULATION.replace(
+      /<ns127:lines type="detail-discount">[\s\S]*?<\/ns127:lines>/,
+      '',
+    );
+    expect(withoutDiscount).not.toContain('detail-discount');
+    const { service, probe } = setup({ simulate: async () => withoutDiscount });
+
+    const result = await service.simulate(declaredElectricity);
+
+    if (result.status !== 'ok') throw new Error('simulation attendue');
+    expect(result.offers).toHaveLength(3);
+    expect(probe.isSignable).toHaveBeenCalledTimes(3);
   });
 
   it('retire une offre que Haugazel refuse de chiffrer', async () => {

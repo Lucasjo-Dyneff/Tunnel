@@ -26,6 +26,7 @@ import {
   type SimulationResult,
 } from './haugazel/haugazel.parser.js';
 import { buildSimulationRequest } from './haugazel/haugazel.xml.js';
+import { OfferProbeService } from './offer-probe.service.js';
 import { pickRecommended } from './recommendation.js';
 import {
   electricityProfile,
@@ -65,6 +66,13 @@ const missingInfo = (flags: Partial<Record<MissingOfferInfo, boolean>>) =>
 const round2 = (value: number) => Math.round(value * 100) / 100;
 
 /**
+ * TEMPORAIRE : n'écarte plus les offres dont les documents de contrat ne se
+ * génèrent pas chez Haugazel (remise BIENVENUE24 mal configurée). Ces offres
+ * s'affichent, mais leur signature échouera. Repasser à false pour rétablir.
+ */
+const SKIP_SIGNABLE_PROBE = false;
+
+/**
  * Offres proposées et leur prix :
  * 1. offres de la table `offers` (back du tunnel) de l'énergie choisie et
  *    destinées aux particuliers (isProfessional à false), dans l'ordre du
@@ -83,6 +91,7 @@ export class OffersService {
     private readonly haugazel: HaugazelClient,
     private readonly energycom: EnergycomClient,
     private readonly config: ConfigService<Env, true>,
+    private readonly probe: OfferProbeService,
   ) {}
 
   async simulate(
@@ -109,22 +118,21 @@ export class OffersService {
 
     // Une simulation par offre, en parallèle ; un échec ne retire que son offre
     const results = await Promise.allSettled(
-      offers.map(async (offer) =>
-        parseSimulation(
-          await this.haugazel.simulate(
-            buildSimulationRequest({
-              energy,
-              productCode: offer.haugazelCode,
-              supplierRef,
-              profile: resolution.profile,
-              postcode: resolution.postcode,
-              city: resolution.city,
-              start: start < today ? today : start,
-              today,
-            }),
-          ),
-        ),
-      ),
+      offers.map(async (offer) => {
+        const invoiceXml = await this.haugazel.simulate(
+          buildSimulationRequest({
+            energy,
+            productCode: offer.haugazelCode,
+            supplierRef,
+            profile: resolution.profile,
+            postcode: resolution.postcode,
+            city: resolution.city,
+            start: start < today ? today : start,
+            today,
+          }),
+        );
+        return { invoiceXml, simulation: parseSimulation(invoiceXml) };
+      }),
     );
 
     // Commune hors zone : aucune offre possible (NoSimulationZoneException)
@@ -139,14 +147,18 @@ export class OffersService {
       return { status: 'no_simulation_zone', energy };
     }
 
-    const proposals = results.flatMap((result, index) => {
+    const candidates = results.flatMap((result, index) => {
       if (result.status === 'fulfilled') {
         return [
-          this.toProposal(
-            offers[index],
-            result.value,
-            resolution.profile.totalKwh,
-          ),
+          {
+            offer: offers[index],
+            invoiceXml: result.value.invoiceXml,
+            proposal: this.toProposal(
+              offers[index],
+              result.value.simulation,
+              resolution.profile.totalKwh,
+            ),
+          },
         ];
       }
       // Haugazel injoignable (502) : remonte tel quel ; un refus retire l'offre
@@ -161,6 +173,30 @@ export class OffersService {
       );
       return [];
     });
+
+    // Haugazel sait chiffrer une offre mais peut échouer à générer les documents
+    // de son contrat (remise ou produit mal configuré). Chaque offre n'est
+    // affichée que si ses documents se génèrent sur le contrat de test
+    // (offer-probe.service.ts : aucun contrat créé par offre).
+    const signable = await Promise.all(
+      candidates.map(async ({ offer, invoiceXml }) =>
+        !SKIP_SIGNABLE_PROBE
+          ? this.probe.isSignable({
+              energy,
+              offer,
+              profile: resolution.profile,
+              postcode: resolution.postcode,
+              city: resolution.city,
+              meterNumber: request.meterNumber,
+              invoiceXml,
+            })
+          : true,
+      ),
+    );
+    const proposals = candidates
+      .filter((_, index) => signable[index])
+      .map(({ proposal }) => proposal);
+
     // Offre mise en avant : celle qui correspond le mieux au profil (prix,
     // prix fixe selon la consommation, engagement), voir recommendation.ts
     const recommended = pickRecommended(
@@ -187,6 +223,73 @@ export class OffersService {
         city: resolution.city,
       },
       offers: proposals,
+    };
+  }
+
+  /**
+   * Offre choisie, profil du logement et facture simulée brute (XML) :
+   * ce qu'il faut pour créer le contrat (module contracts). Mêmes règles que
+   * simulate(), pour une seule offre ; offre inconnue ou profil incomplet →
+   * statut d'échec.
+   */
+  async simulateChosenOffer(
+    request: SimulateOffersRequest,
+    haugazelCode: string,
+  ): Promise<
+    | {
+        status: 'ok';
+        offer: Offer;
+        profile: TechnicalProfile;
+        postcode: string;
+        city: string;
+        invoiceXml: string;
+      }
+    | {
+        status:
+          | 'meter_not_found'
+          | 'not_eligible'
+          | 'consumption_required'
+          | 'offer_not_found';
+      }
+  > {
+    const { energy } = request;
+    const resolution =
+      energy === 'electricity'
+        ? await this.resolveElectricity(request)
+        : await this.resolveGas(request);
+    if ('status' in resolution) return { status: resolution.status };
+
+    const offer = (await this.offersOf(energy)).find(
+      (candidate) => candidate.haugazelCode === haugazelCode,
+    );
+    if (!offer) return { status: 'offer_not_found' as const };
+
+    const today = new Date();
+    const start = request.startDate ? new Date(request.startDate) : today;
+    const invoiceXml = await this.haugazel.simulate(
+      buildSimulationRequest({
+        energy,
+        productCode: offer.haugazelCode,
+        supplierRef: this.config.get(
+          energy === 'electricity'
+            ? 'HAUGAZEL_ELEC_SUPPLIER_ID'
+            : 'HAUGAZEL_GAS_SUPPLIER_ID',
+          { infer: true },
+        ),
+        profile: resolution.profile,
+        postcode: resolution.postcode,
+        city: resolution.city,
+        start: start < today ? today : start,
+        today,
+      }),
+    );
+    return {
+      status: 'ok',
+      offer,
+      profile: resolution.profile,
+      postcode: resolution.postcode,
+      city: resolution.city,
+      invoiceXml,
     };
   }
 
