@@ -23,11 +23,35 @@ export type SelectedOffer = {
   yearlyTtc: number;
 };
 
+/** Contrat en cours de signature : adresse de l'iframe Calinda et n°s utiles */
+export type SigningSession = {
+  energy: OfferEnergy;
+  contractNumber: string;
+  calindaContractId: string;
+  signatureUrl: string;
+};
+
+/** Avancement de la signature, partagé entre /signature et /signature/contrat */
+export type SignatureState = {
+  /** Contrat à signer à l'écran ; null si aucune signature n'est ouverte */
+  session: SigningSession | null;
+  /** Nombre de contrats déjà signés (un par énergie) */
+  signedCount: number;
+  /** Dernier résultat, affiché au retour sur /signature */
+  outcome: "done" | "refused" | "error" | null;
+  message: string | null;
+};
+
 export type PersistentData = {
+  signature: SignatureState;
+  /** Civilité du titulaire (codes Haugazel : MO monsieur, MA madame) */
+  gender: "MO" | "MA" | null;
   firstName: string;
   lastName: string;
   email: string;
   phone: string;
+  /** BIC du compte (8 ou 11 caractères), exigé par le mandat SEPA */
+  bic: string;
   iban_fr: string;
   iban_last: string;
   address: Address | null;
@@ -75,10 +99,13 @@ export type PersistentData = {
 };
 
 const empty: PersistentData = {
+  signature: { session: null, signedCount: 0, outcome: null, message: null },
+  gender: null,
   firstName: "",
   lastName: "",
   email: "",
   phone: "",
+  bic: "",
   iban_fr: "",
   iban_last: "",
   address: null,

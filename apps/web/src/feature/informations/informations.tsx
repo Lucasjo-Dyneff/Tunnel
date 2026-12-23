@@ -83,6 +83,12 @@ function isIbanValid(iban: string) {
   return rest === 1;
 }
 
+// BIC : 4 lettres (banque), 2 lettres (pays), 2 caractères (ville), puis une
+// agence facultative de 3 caractères : 8 ou 11 caractères (contrainte Bic de
+// Symfony). Les lettres sont mises en majuscules à la saisie.
+const isBicValid = (bic: string) =>
+  /^[A-Z]{4}[A-Z]{2}[A-Z0-9]{2}([A-Z0-9]{3})?$/.test(bic);
+
 export default function InformationsFeature() {
   const { data } = usePersistentData();
   const { update } = usePersistentData();
@@ -106,6 +112,9 @@ export default function InformationsFeature() {
   // démarrage anticipé
   const [earlyStart, setEarlyStart] = useState(5);
 
+  // Civilité du titulaire : obligatoire pour créer le client chez Haugazel
+  const [gender, setGender] = useState<"MO" | "MA" | null>(data.gender);
+
   const [demand, setDemand] = useState(false);
   const minDate = useToday(earlyStart);
 
@@ -121,6 +130,7 @@ export default function InformationsFeature() {
     phone: data.phone ?? "",
     startDate: data.start_contract ?? "",
     iban: data.iban ?? "",
+    bic: data.bic ?? "",
     coFirstName: data.firstName_holder ?? "",
     coLastName: data.lastName_holder ?? "",
     billingAdress: data.billing_address ?? null,
@@ -138,9 +148,14 @@ export default function InformationsFeature() {
         ? formatPhone(value)
         : name === "iban"
           ? formatIban(value)
-          : name === "email"
-            ? value.trim()
-            : value;
+          : name === "bic"
+            ? value
+                .toUpperCase()
+                .replace(/[^A-Z0-9]/g, "")
+                .slice(0, 11)
+            : name === "email"
+              ? value.trim()
+              : value;
     setForm((prev) => ({ ...prev, [name]: formatted }));
   };
 
@@ -180,6 +195,7 @@ export default function InformationsFeature() {
   const emailValid = EMAIL_REGEX.test(form.email);
   const phoneValid = isPhoneValid(form.phone);
   const ibanValid = isIbanValid(form.iban);
+  const bicValid = isBicValid(form.bic);
   // Comme sur Logement : un prénom / nom rempli (hors espaces) suffit
   const coFirstNameValid = form.coFirstName.trim().length > 0;
   const coLastNameValid = form.coLastName.trim().length > 0;
@@ -190,9 +206,11 @@ export default function InformationsFeature() {
 
   const handleSubmit = () => {
     update({
+      gender,
       email: form.email,
       phone: form.phone,
       iban: form.iban,
+      bic: form.bic,
       iban_fr: form.iban.slice(0, 4),
       iban_last: form.iban.replace(/\s/g, "").slice(-4),
       withholding: dateMonth,
@@ -215,6 +233,8 @@ export default function InformationsFeature() {
     phoneValid,
     form.phone.replace(/\s/g, "").length === 10,
   );
+
+  const bicStatus = statusOf(form.bic, bicValid, form.bic.length >= 8);
 
   const ibanStatus = statusOf(
     form.iban,
@@ -240,6 +260,21 @@ export default function InformationsFeature() {
           </h2>
 
           <div className="app-informations-main-container-identity">
+            <div className="app-informations-main-container-identity__input">
+              <Checkbox
+                label="Monsieur"
+                checked={gender === "MO"}
+                onChange={(checked) => setGender(checked ? "MO" : null)}
+                required
+              />
+              <Checkbox
+                label="Madame"
+                checked={gender === "MA"}
+                onChange={(checked) => setGender(checked ? "MA" : null)}
+                required
+              />
+            </div>
+
             <div className="app-informations-main-container-identity__input">
               <Input
                 label="Prénom"
@@ -430,7 +465,7 @@ export default function InformationsFeature() {
                 />
               </div>
             </div>
-            <div style={{ width: "100%" }}>
+            <div className="app-informations-main-container-payment__bank">
               <Input
                 label="IBAN (obligatoire pour le mandat SEPA)"
                 name="iban"
@@ -443,6 +478,20 @@ export default function InformationsFeature() {
                   ibanStatus === "error"
                     ? "IBAN invalide : FR suivi de 25 chiffres, vérifiez votre saisie."
                     : "Votre IBAN est chiffré et utilisé uniquement pour le prélèvement."
+                }
+                required
+              />
+              <Input
+                label="BIC (obligatoire pour le mandat SEPA)"
+                name="bic"
+                placeholder="BNPAFRPP"
+                value={form.bic}
+                onChange={handleChange}
+                status={bicStatus}
+                message={
+                  bicStatus === "error"
+                    ? "BIC invalide : 8 ou 11 caractères (lettres et chiffres)."
+                    : "Il figure sur votre relevé d'identité bancaire (RIB)."
                 }
                 required
               />
@@ -479,11 +528,13 @@ export default function InformationsFeature() {
               next="/signature"
               onSave={handleSubmit}
               disabled={
+                !gender ||
                 !data.firstName ||
                 !data.lastName ||
                 !(emailStatus === "success") ||
                 !(phoneStatus === "success") ||
                 !(ibanStatus === "success") ||
+                !(bicStatus === "success") ||
                 !billingValid ||
                 !dateMonth ||
                 !form.startDate ||

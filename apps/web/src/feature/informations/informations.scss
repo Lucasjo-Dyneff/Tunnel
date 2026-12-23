@@ -72,11 +72,20 @@
 
       &-payment {
         display: flex;
+        flex-direction: column;
         gap: 1.5rem;
 
         &__date {
           display: flex;
           gap: 0.5rem;
+        }
+
+        // IBAN au-dessus du BIC
+        &__bank {
+          display: flex;
+          flex-direction: column;
+          gap: 1rem;
+          width: 100%;
         }
       }
 

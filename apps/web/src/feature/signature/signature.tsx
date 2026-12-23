@@ -1,28 +1,38 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useLayoutEffect, useState } from "react";
 import {
   Check,
   CreditCard,
   FileText,
   House,
   Lock,
-  Mail,
   ShieldCheck,
   User,
   Zap,
 } from "lucide-react";
+import type { OfferEnergy } from "@tunnel/shared";
 import { usePersistentData } from "@/provider/persistentData";
 import "./signature.scss";
 import Checkbox from "@/component/checkbox/checkbox";
 import Button from "@/component/button/button";
-import OtpInput from "@/component/otpInput/otpInput";
+import Modal from "@/component/modal/modal";
+import OffersLoading from "@/feature/housing/offersLoading/offersLoading";
+import { formatEuros, maskMeter } from "@/feature/offer/offer.format";
+import {
+  createSigningSession,
+  ENERGY_LABEL,
+  energiesOf,
+} from "./signatureSession";
 
-const CODE_LENGTH = 6;
+// "2026-12-02" → "02/12/2026"
+const formatDate = (iso: string) => iso.split("-").reverse().join("/");
 
 export default function SignatureFeature() {
-  const { data } = usePersistentData();
+  const { data, update } = usePersistentData();
+  const router = useRouter();
 
   // Consentements : volontairement non persistés, à cocher à chaque signature
   const [acceptTerms, setAcceptTerms] = useState(false);
@@ -31,10 +41,47 @@ export default function SignatureFeature() {
   // « Valider ma demande » : seules les deux premières cases sont obligatoires
   const canValidate = acceptTerms && acceptSepa;
 
-  // Code reçu par SMS, une case par chiffre
-  const [code, setCode] = useState<string[]>(() => Array(CODE_LENGTH).fill(""));
-  // « Signer mon contrat » : toutes les cases du code remplies
-  const canSign = code.every((digit) => digit !== "");
+  const energies: OfferEnergy[] = energiesOf(data);
+  const { signedCount, outcome, message } = data.signature;
+  // Création du contrat en cours (modale de chargement) et son éventuelle erreur
+  const [creating, setCreating] = useState(false);
+  const [createError, setCreateError] = useState<string | null>(null);
+
+  // Next garde la page quittée en arrière-plan (état conservé) mais la
+  // modale, rendue dans <body>, resterait visible : on la ferme quand la page
+  // est masquée, c'est-à-dire dès que la page de signature s'affiche
+  useLayoutEffect(() => () => setCreating(false), []);
+
+  /**
+   * Crée le contrat de l'énergie pendant que la modale s'affiche, puis ouvre
+   * la page de signature (/signature/contrat)
+   */
+  const startSigning = async (energy: OfferEnergy) => {
+    setCreateError(null);
+    setCreating(true);
+    const created = await createSigningSession(data, energy);
+    if (!created.ok) {
+      setCreating(false);
+      setCreateError(created.message);
+      return;
+    }
+    update({
+      signature: {
+        ...data.signature,
+        session: created.session,
+        outcome: null,
+        message: null,
+      },
+    });
+    // La modale reste affichée jusqu'à l'affichage de la page suivante
+    router.push("/signature/contrat");
+  };
+
+  const currentEnergy = energies[signedCount];
+  const startCurrent = () => {
+    if (currentEnergy) void startSigning(currentEnergy);
+  };
+  const errorMessage = createError ?? (outcome === "error" ? message : null);
 
   return (
     <div className="app-signature">
@@ -44,31 +91,6 @@ export default function SignatureFeature() {
           Dernière étape. Tout est modifiable avant signature.
         </p>
         <div className="app-signature-main-group">
-          <div className="app-signature-main-group-card">
-            <div className="app-signature-main-group-card-title">
-              <div className="app-signature-main-group-card-title-container">
-                <div className="app-signature-main-group-card-title-container-icon">
-                  <Zap size={14} />
-                </div>
-                <h3 className="dyneff-h5">Votre offre</h3>
-              </div>
-              <Link
-                href="/offres?edit=true"
-                className="dyneff-link"
-                style={{ fontSize: "13px" }}
-              >
-                Modifier
-              </Link>
-            </div>
-            <p className="dyneff-p-xs">Électricité · Prix fixe 2 ans</p>
-            <p className="dyneff-p-xs" style={{ marginTop: "4px" }}>
-              106 € / mois · 1 277 € TTC / an
-            </p>
-            <p className="dyneff-p-xs" style={{ marginTop: "4px" }}>
-              Début souhaité : 02/12/2026
-            </p>
-          </div>
-
           <div className="app-signature-main-group-card">
             <div className="app-signature-main-group-card-title">
               <div className="app-signature-main-group-card-title-container">
@@ -86,13 +108,67 @@ export default function SignatureFeature() {
               </Link>
             </div>
             <p className="dyneff-p-xs">
-              {data.address?.label ? data.address?.label : data.pdl}
+              {data.address?.label ?? (data.pdl || data.pce)}
             </p>
-            <p className="dyneff-p-xs" style={{ marginTop: "4px" }}>
-              •••• •••• ••{" "}
-              {data.pdl.slice(data.pdl.length - 5, data.pdl.length)} · 15 kVA
-              base
-            </p>
+            {energies.includes("electricity") && data.pdl && (
+              <p className="dyneff-p-xs" style={{ marginTop: "4px" }}>
+                Électricité · {maskMeter(data.pdl)}
+                {data.power ? ` · ${data.power} kVA` : ""}
+                {data.tariffOption
+                  ? ` · ${data.tariffOption === "base" ? "Base" : "Heures creuses"}`
+                  : ""}
+              </p>
+            )}
+            {energies.includes("gas") && data.pce && (
+              <p className="dyneff-p-xs" style={{ marginTop: "4px" }}>
+                Gaz · {maskMeter(data.pce)}
+              </p>
+            )}
+          </div>
+
+          <div className="app-signature-main-group-card">
+            <div className="app-signature-main-group-card-title">
+              <div className="app-signature-main-group-card-title-container">
+                <div className="app-signature-main-group-card-title-container-icon">
+                  <Zap size={14} />
+                </div>
+                <h3 className="dyneff-h5">Votre offre</h3>
+              </div>
+              <Link
+                href="/offres?edit=true"
+                className="dyneff-link"
+                style={{ fontSize: "13px" }}
+              >
+                Modifier
+              </Link>
+            </div>
+            {energies.map((energy) => {
+              const offer = data.offers[energy];
+              return offer ? (
+                <div key={energy} style={{ marginTop: "4px" }}>
+                  <p className="dyneff-p-xs">
+                    {ENERGY_LABEL[energy]} · {offer.name}
+                  </p>
+                  <p className="dyneff-p-xs" style={{ marginTop: "4px" }}>
+                    {formatEuros(offer.monthlyTtc)} / mois ·{" "}
+                    {formatEuros(offer.yearlyTtc)} TTC / an
+                  </p>
+                </div>
+              ) : (
+                <p
+                  key={energy}
+                  className="dyneff-p-xs"
+                  style={{ marginTop: "4px" }}
+                >
+                  {ENERGY_LABEL[energy]} · aucune offre choisie
+                </p>
+              );
+            })}
+            {data.start_contract && (
+              <p className="dyneff-p-xs" style={{ marginTop: "4px" }}>
+                Début souhaité : {formatDate(data.start_contract)}
+              </p>
+            )}
           </div>
 
           <div className="app-signature-main-group-card">
@@ -232,7 +308,8 @@ export default function SignatureFeature() {
             logo={Check}
             logo_direction="right"
             size="l"
-            disabled={!canValidate}
+            disabled={!canValidate || creating || !currentEnergy}
+            onClick={startCurrent}
           />
         </div>
 
@@ -244,35 +321,65 @@ export default function SignatureFeature() {
       <div className="app-signature-electronic">
         <div className="app-signature-electronic-container">
           <h2 className="dyneff-h4">Signature électronique</h2>
-          <p className="app-signature-electronic-container-text dyneff-p-xs">
-            Un code à usage unique a été envoyé au{" "}
-            <span className="app-signature-electronic-container-phone">
-              {data.phone.slice(0, 2)} •• •• •• {data.phone.slice(-2)}
-            </span>
-            .
-          </p>
-
-          <OtpInput value={code} onChange={setCode} length={CODE_LENGTH} />
-
-          <div className="app-signature-electronic-container-resend">
-            <p className="dyneff-p-xs">
-              Pas reçu ?{" "}
-              <button type="button" className="dyneff-link">
-                Renvoyer
-              </button>
+          {energies.length > 1 && outcome !== "done" && currentEnergy && (
+            <p className="app-signature-electronic-container-text dyneff-p-xs">
+              Contrat {ENERGY_LABEL[currentEnergy]} ({signedCount + 1}/
+              {energies.length})
             </p>
-            <button type="button" className="dyneff-link dyneff-p-xs">
-              <Mail size={14} /> Recevoir par mail
-            </button>
-          </div>
+          )}
 
-          <Button
-            label="Signer mon contrat"
-            logo={Lock}
-            size="l"
-            className="app-signature-electronic-container-sign"
-            disabled={!canSign}
-          />
+          {!outcome && !errorMessage && (
+            <p className="app-signature-electronic-container-text dyneff-p-xs">
+              Validez votre demande pour ouvrir le contrat et le signer à
+              l&apos;écran.
+            </p>
+          )}
+          {outcome === "done" && (
+            <p
+              className="app-signature-electronic-container-text dyneff-p-xs"
+              role="status"
+            >
+              Merci, votre contrat est signé. Vous recevrez vos documents par
+              e-mail.
+            </p>
+          )}
+          {outcome === "refused" && !errorMessage && (
+            <>
+              <p
+                className="app-signature-electronic-container-text dyneff-p-xs"
+                role="alert"
+              >
+                Le contrat n&apos;a pas été signé. Vous pouvez relire vos
+                documents puis recommencer.
+              </p>
+              <Button
+                label="Recommencer"
+                size="l"
+                variant="secondary"
+                className="app-signature-electronic-container-sign"
+                disabled={creating}
+                onClick={startCurrent}
+              />
+            </>
+          )}
+          {errorMessage && (
+            <>
+              <p
+                className="app-signature-electronic-container-text dyneff-p-xs"
+                role="alert"
+              >
+                {errorMessage}
+              </p>
+              <Button
+                label="Réessayer"
+                size="l"
+                variant="secondary"
+                className="app-signature-electronic-container-sign"
+                disabled={creating || !currentEnergy}
+                onClick={startCurrent}
+              />
+            </>
+          )}
 
           <p className="app-signature-electronic-container-legal dyneff-p-xs">
             <Lock size={12} />
@@ -291,6 +398,18 @@ export default function SignatureFeature() {
           </p>
         </div>
       </div>
+
+      <Modal
+        open={creating}
+        title="Création de votre contrat"
+        dismissible={false}
+        square
+      >
+        <OffersLoading
+          title="Nous préparons votre contrat…"
+          text="Création du contrat et de la signature. Cela peut prendre quelques secondes."
+        />
+      </Modal>
     </div>
   );
 }
