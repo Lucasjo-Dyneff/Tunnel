@@ -5,3 +5,4 @@
 export * from "./content-block.schema.js";
 export * from "./offer-simulation.schema.js";
 export * from "./meter-lookup.schema.js";
+export * from "./contract-signature.schema.js";

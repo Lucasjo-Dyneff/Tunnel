@@ -29,6 +29,7 @@
     "@tunnel/database": "workspace:*",
     "@tunnel/shared": "workspace:*",
     "fast-xml-parser": "^5.12.1",
+    "pdf-lib": "^1.17.1",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1",
     "zod": "^4.6.7"

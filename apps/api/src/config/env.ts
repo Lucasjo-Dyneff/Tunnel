@@ -30,6 +30,33 @@ export const envSchema = z.object({
   HAUGAZEL_ELEC_SUPPLIER_ID: z.string().min(1),
   HAUGAZEL_GAS_SUPPLIER_ID: z.string().min(1),
 
+  // Création des contrats Haugazel (signature) : GLN du GRD électricité côté
+  // Haugazel (différent de celui d'Energycom) et codes des responsables
+  // d'équilibre (BRP)
+  HAUGAZEL_GRIDOPERATOR_ELEC: z.string().min(1),
+  BRP_CODE_ELEC: z.string().min(1),
+  BRP_CODE_GAS: z.string().min(1),
+
+  // Test de chaque offre avant affichage : un contrat de test (par énergie)
+  // est mis à jour avec le produit de l'offre, puis ses documents sont
+  // générés ; une offre dont les documents échouent est masquée. Aucun
+  // contrat n'est créé par offre. À désactiver (false) une fois la
+  // configuration des remises corrigée dans Haugazel.
+  OFFER_PROBE_ENABLED: z.stringbool().default(true),
+  // N° d'un contrat de test existant par énergie (créé à la main ou lors d'un
+  // premier démarrage : voir les logs « OfferProbe »). Sans lui, un contrat de
+  // test est créé au démarrage de l'API, une seule fois par énergie.
+  OFFER_PROBE_CONTRACT_ELEC: z.string().trim().min(1).optional(),
+  OFFER_PROBE_CONTRACT_GAS: z.string().trim().min(1).optional(),
+
+  // Calinda (Sell&Sign) : signature électronique du contrat
+  CALINDA_BASE_URL: z.url().default('https://cloud.sellandsign.com'),
+  CALINDA_J_TOKEN: z.string().min(1),
+  CALINDA_CONTRACT_DEFINITION_ID: z.coerce.number().int().positive(),
+  CALINDA_SIGNATAIRE_ACTOR_ID: z.coerce.number().int().positive(),
+  // Identifiant du vendeur chez Sell&Sign (pas toujours une adresse e-mail)
+  CALINDA_VENDOR_EMAIL: z.string().min(1),
+
   // Energycom (passerelle Haulogy vers Enedis / GRDF) : données d'un compteur
   ENERGYCOM_BASE_URL: z.url(),
   ENERGYCOM_AUTH_USER: z.string().min(1),

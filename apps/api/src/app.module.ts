@@ -9,6 +9,7 @@ import { PrismaModule } from './prisma/prisma.module.js';
 import { ContentBlocksModule } from './content-blocks/content-blocks.module.js';
 import { MetersModule } from './meters/meters.module.js';
 import { OffersModule } from './offers/offers.module.js';
+import { ContractsModule } from './contracts/contracts.module.js';
 
 @Module({
   imports: [
@@ -34,6 +35,7 @@ import { OffersModule } from './offers/offers.module.js';
     ContentBlocksModule,
     OffersModule,
     MetersModule,
+    ContractsModule,
   ],
   controllers: [HealthController],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
