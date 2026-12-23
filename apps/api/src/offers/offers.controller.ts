@@ -33,7 +33,6 @@ const simulateSchema = z
         kwh: z.number().positive().max(100_000).optional(),
       })
       .nullish(),
-    gas: z.object({ kwh: z.number().positive().max(1_000_000) }).nullish(),
   })
   .refine((body) => body.meterNumber || body.address, {
     message: 'Un n° de compteur ou une adresse est requis',

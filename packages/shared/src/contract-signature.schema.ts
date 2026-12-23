@@ -1,4 +1,4 @@
-import type { ElectricityConsumptionInput, GasConsumptionInput, OfferEnergy } from "./offer-simulation.schema.js";
+import type { ElectricityConsumptionInput, OfferEnergy } from "./offer-simulation.schema.js";
 import type { MeterState } from "./meter-lookup.schema.js";
 
 // Signature du contrat (Calinda / Sell&Sign) : contrat entre le front Next et
@@ -41,7 +41,6 @@ export interface CreateSignatureSessionRequest {
   /** Commune du logement (sert au calcul du prix, comme à l'étape offres) */
   address: { postcode: string; city: string };
   electricity?: ElectricityConsumptionInput | null;
-  gas?: GasConsumptionInput | null;
   /** État du compteur lu chez le distributeur (étape logement) */
   meterState?: MeterState | null;
   /** Compteur communicant (Linky, Gazpar) */

@@ -14,11 +14,6 @@ export interface ElectricityConsumptionInput {
   kwh?: number;
 }
 
-export interface GasConsumptionInput {
-  /** Consommation annuelle (kWh) */
-  kwh: number;
-}
-
 export interface SimulateOffersRequest {
   energy: OfferEnergy;
   /** change : changement de fournisseur, movedIn : emménagement */
@@ -33,7 +28,6 @@ export interface SimulateOffersRequest {
   startDate?: string | null;
   /** Consommation déclarée, utilisée quand le compteur ne la fournit pas */
   electricity?: ElectricityConsumptionInput | null;
-  gas?: GasConsumptionInput | null;
 }
 
 export interface OfferProposalDto {
@@ -74,10 +68,12 @@ export interface SimulationProfileDto {
 /**
  * Information à demander au client pour pouvoir calculer les prix :
  * - power : puissance souscrite et option tarifaire (électricité)
- * - gasUsage : consommation annuelle de gaz
  * - address : commune du logement
+ *
+ * La consommation de gaz n'est jamais demandée : estimation du compteur,
+ * sinon consommation par défaut côté API.
  */
-export type MissingOfferInfo = "power" | "gasUsage" | "address";
+export type MissingOfferInfo = "power" | "address";
 
 export type SimulateOffersResponse =
   | {

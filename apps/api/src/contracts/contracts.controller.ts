@@ -39,7 +39,6 @@ const sessionSchema = z.object({
       kwh: z.number().positive().max(100_000).optional(),
     })
     .nullish(),
-  gas: z.object({ kwh: z.number().positive().max(1_000_000) }).nullish(),
   meterState: z
     .enum([
       'in_service',

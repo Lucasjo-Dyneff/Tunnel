@@ -76,7 +76,6 @@ export function buildSignatureRequest(
               option: data.tariffOption === "hphc" ? "HPHC" : "BASE",
             }
           : null,
-      gas: energy === "gas" && data.gasKwh ? { kwh: data.gasKwh } : null,
       meterState: meter?.state ?? null,
       smartMeter: meter?.meterType ? meter.meterType === "smart" : null,
       holder: {

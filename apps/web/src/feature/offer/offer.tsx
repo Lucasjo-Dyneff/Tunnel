@@ -21,7 +21,6 @@ import Pin from "@/component/pin/pin";
 import OfferCard from "@/component/offerCard/offerCard";
 import Button from "@/component/button/button";
 import StepSubmit from "@/component/stepSubmit/stepSubmit";
-import GasUsageChoice from "@/component/gasUsageChoice/gasUsageChoice";
 import { simulateOffers, type SimulateOffersResult } from "@/requests/backend";
 import {
   usePersistentData,
@@ -60,9 +59,6 @@ export default function OfferFeature() {
   const { data, update } = usePersistentData();
   const energies = energiesOf(data.energy);
 
-  // Consommation de gaz précisée sur cette page (compteur sans estimation)
-  const [gasKwh, setGasKwh] = useState<number | null>(null);
-  const [gasKwhDraft, setGasKwhDraft] = useState<number | null>(null);
   // Choix faits sur cette page, par énergie
   const [picked, setPicked] = useState<Partial<Record<OfferEnergy, string>>>(
     {},
@@ -79,7 +75,7 @@ export default function OfferFeature() {
   }>({ key: "", results: {} });
 
   // Clé des demandes : une nouvelle simulation dès qu'une réponse change
-  const requestsKey = JSON.stringify(buildRequests(data, gasKwh));
+  const requestsKey = JSON.stringify(buildRequests(data));
   const fetchKey = `${requestsKey}#${retried.count}`;
   // Offres déjà calculées sur la page logement (« Voir mon prix ») pour ces
   // mêmes demandes, sauf si le client a demandé à réessayer
@@ -176,13 +172,6 @@ export default function OfferFeature() {
     // Navigation gérée par StepSubmit (étape suivante ou retour à la signature)
   };
 
-  const submitGasUsage = () => {
-    if (gasKwhDraft === null) return;
-    // Nouvelle demande : les résultats en cours sont masqués jusqu'au calcul
-    setGasKwh(gasKwhDraft);
-    update({ gasKwh: gasKwhDraft });
-  };
-
   if (energies.length === 0) {
     return (
       <div className="app-offer">
@@ -224,9 +213,6 @@ export default function OfferFeature() {
                   setActiveEnergy(energy);
                 }}
                 onRetry={retry}
-                gasKwhDraft={gasKwhDraft}
-                onGasKwhDraft={setGasKwhDraft}
-                onGasKwhSubmit={submitGasUsage}
               />
             </section>
           ))}
@@ -504,18 +490,12 @@ function EnergyBody({
   selectedId,
   onSelect,
   onRetry,
-  gasKwhDraft,
-  onGasKwhDraft,
-  onGasKwhSubmit,
 }: {
   energy: OfferEnergy;
   result: SimulateOffersResult | undefined;
   selectedId: string | null;
   onSelect: (id: string) => void;
   onRetry: () => void;
-  gasKwhDraft: number | null;
-  onGasKwhDraft: (kwh: number | null) => void;
-  onGasKwhSubmit: () => void;
 }) {
   if (result === undefined) {
     return (
@@ -562,27 +542,14 @@ function EnergyBody({
       );
 
     case "consumption_required":
-      if (energy === "gas") {
-        return (
-          <div className="app-offer-main-status">
-            <p className="dyneff-p-s">
-              Votre compteur ne nous donne pas votre consommation de gaz.
-              Indiquez votre usage pour calculer vos prix.
-            </p>
-            <GasUsageChoice value={gasKwhDraft} onChange={onGasKwhDraft} />
-            <Button
-              label="Calculer mes prix"
-              size="m"
-              logo={ArrowRight}
-              logo_direction="right"
-              disabled={gasKwhDraft === null}
-              onClick={onGasKwhSubmit}
-            />
-          </div>
-        );
-      }
       return (
-        <StatusWithLink text="Il nous manque la puissance, l’option tarifaire ou l’adresse de votre logement." />
+        <StatusWithLink
+          text={
+            energy === "gas"
+              ? "Il nous manque l’adresse de votre logement."
+              : "Il nous manque la puissance, l’option tarifaire ou l’adresse de votre logement."
+          }
+        />
       );
 
     case "meter_not_found":

@@ -255,17 +255,25 @@ describe('OffersService', () => {
         address: null,
       }),
     ).toMatchObject({ missing: ['power', 'address'] });
+  });
+
+  it('gaz sans compteur : ne demande jamais la consommation, utilise celle par défaut', async () => {
+    const { service } = setup();
     expect(
       await service.simulate({
         energy: 'gas',
         situation: 'movedIn',
         address: { postcode: '34000', city: 'Montpellier' },
       }),
-    ).toEqual({
-      status: 'consumption_required',
+    ).toMatchObject({
+      status: 'ok',
       energy: 'gas',
-      missing: ['gasUsage'],
+      profile: { kwh: 17000, source: 'declared' },
     });
+    // Seule l'adresse peut manquer
+    expect(
+      await service.simulate({ energy: 'gas', situation: 'movedIn', meterNumber: null }),
+    ).toMatchObject({ status: 'consumption_required', missing: ['address'] });
   });
 
   describe('avec un n° de compteur', () => {

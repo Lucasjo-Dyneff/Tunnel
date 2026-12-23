@@ -9,10 +9,8 @@ export const energiesOf = (energy: PersistentData["energy"]): OfferEnergy[] =>
 export function buildRequest(
   data: PersistentData,
   energy: OfferEnergy,
-  gasKwh: number | null,
 ): SimulateOffersRequest {
   const meter = energy === "electricity" ? data.pdl : data.pce;
-  const kwh = gasKwh ?? data.gasKwh;
   return {
     energy,
     situation: data.situation ?? "change",
@@ -29,10 +27,9 @@ export function buildRequest(
             option: data.tariffOption === "base" ? "BASE" : "HPHC",
           }
         : null,
-    gas: energy === "gas" && kwh ? { kwh } : null,
   };
 }
 
 /** Demandes de toutes les énergies souscrites */
-export const buildRequests = (data: PersistentData, gasKwh: number | null) =>
-  energiesOf(data.energy).map((energy) => buildRequest(data, energy, gasKwh));
+export const buildRequests = (data: PersistentData) =>
+  energiesOf(data.energy).map((energy) => buildRequest(data, energy));

@@ -88,7 +88,6 @@ export class ContractsService {
           address: request.address,
           startDate: request.startDate,
           electricity: request.electricity,
-          gas: request.gas,
         },
         request.haugazelCode,
       );

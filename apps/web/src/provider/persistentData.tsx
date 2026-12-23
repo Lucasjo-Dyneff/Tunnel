@@ -66,8 +66,6 @@ export type PersistentData = {
   };
   /** Token du partenaire (?partner= dans l'URL d'arrivée) */
   partnerToken: string | null;
-  /** Consommation de gaz annuelle déclarée (kWh), sans n° de PCE */
-  gasKwh: number | null;
   billing_address: Address | null;
   start_contract: string;
   iban: string;
@@ -115,7 +113,6 @@ const empty: PersistentData = {
   consumption: null,
   offers: { electricity: null, gas: null },
   partnerToken: null,
-  gasKwh: null,
   billing_address: null,
   start_contract: "",
   iban: "",

@@ -59,7 +59,16 @@ const DB_ENERGY: Record<OfferEnergy, string> = {
 };
 
 /** Informations manquantes, dans l'ordre où le client les renseigne */
-const MISSING_ORDER: MissingOfferInfo[] = ['power', 'gasUsage', 'address'];
+const MISSING_ORDER: MissingOfferInfo[] = ['power', 'address'];
+
+/**
+ * Consommation annuelle de gaz (kWh) quand le compteur n'en donne aucune
+ * (emménagement, adresse seule, compteur sans relevé) : chauffage au gaz d'un
+ * logement de moins de 200 m², l'usage type du tunnel Symfony
+ * (GasEstimationType::ESTIMATE_CHOICES). À ajuster si le métier préfère une
+ * autre hypothèse.
+ */
+const DEFAULT_GAS_KWH = 17_000;
 const missingInfo = (flags: Partial<Record<MissingOfferInfo, boolean>>) =>
   MISSING_ORDER.filter((info) => flags[info]);
 
@@ -372,14 +381,13 @@ export class OffersService {
         meterKwh = latestEstimate(information.estimates)?.kwh ?? null;
     }
 
-    const kwh = meterKwh ?? request.gas?.kwh;
+    // Jamais demandée au client : estimation du compteur, sinon consommation
+    // par défaut
+    const kwh = meterKwh ?? DEFAULT_GAS_KWH;
     const postcode = meter?.postcode ?? request.address?.postcode;
     const city = meter?.city ?? request.address?.city;
-    const missing = missingInfo({
-      gasUsage: !kwh,
-      address: !postcode || !city,
-    });
-    if (missing.length > 0 || !kwh || !postcode || !city)
+    const missing = missingInfo({ address: !postcode || !city });
+    if (missing.length > 0 || !postcode || !city)
       return { status: 'consumption_required', missing };
 
     return {

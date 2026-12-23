@@ -7,7 +7,6 @@ import Button from "@/component/button/button";
 import Card from "@/component/card/card";
 import AddressSelect from "@/component/addressSelect/addressSelect";
 import type { Address } from "@/component/addressSelect/address.types";
-import GasUsageChoice from "@/component/gasUsageChoice/gasUsageChoice";
 import StepSubmit from "@/component/stepSubmit/stepSubmit";
 import { POWER_STEPS } from "../powerSimulation/powerSimulation.calc";
 import "./missingInfo.scss";
@@ -25,8 +24,6 @@ export default function MissingInfo({
   onPower,
   tariffOption,
   onTariffOption,
-  gasKwh,
-  onGasKwh,
   address,
   onAddress,
   next,
@@ -37,8 +34,6 @@ export default function MissingInfo({
   onPower: (kva: number) => void;
   tariffOption: TariffOption | null;
   onTariffOption: (option: TariffOption) => void;
-  gasKwh: number | null;
-  onGasKwh: (kwh: number | null) => void;
   address: Address | null;
   onAddress: (address: Address | null) => void;
   /** Page suivante du tunnel, atteinte une fois les prix calculés */
@@ -99,12 +94,6 @@ export default function MissingInfo({
           </div>
         </>
       ),
-    },
-    gasUsage: {
-      title: "Votre usage du gaz",
-      hint: "Votre compteur ne nous donne pas votre consommation de gaz.",
-      valid: gasKwh !== null,
-      content: <GasUsageChoice value={gasKwh} onChange={onGasKwh} />,
     },
     address: {
       title: "L'adresse de votre logement",

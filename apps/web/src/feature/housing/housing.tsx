@@ -65,7 +65,7 @@ const POWERS = POWER_STEPS;
 const ADDRESS_SEARCH_ENABLED = false;
 
 // Ordre du parcours des informations manquantes au calcul des prix
-const MISSING_ORDER: MissingOfferInfo[] = ["power", "gasUsage", "address"];
+const MISSING_ORDER: MissingOfferInfo[] = ["power", "address"];
 
 export default function Housing() {
   const [rgbpd, setRgpd] = useState(false);
@@ -89,7 +89,6 @@ export default function Housing() {
   const [tariffOption, setTariffOption] = useState<"base" | "hphc" | null>(
     data.tariffOption ?? null,
   );
-  const [gasKwh, setGasKwh] = useState<number | null>(data.gasKwh ?? null);
   const [powerSimulationOpen, setPowerSimulationOpen] = useState(false);
   const [loadingOffers, setLoadingOffers] = useState(false);
   // Modale d'erreur : aucune offre disponible pour le logement
@@ -331,15 +330,12 @@ export default function Housing() {
         energy,
         power: electricityMeter?.power ?? (declaresPower ? power : null),
         tariffOption: meterOption ?? (declaresPower ? tariffOption : null),
-        // Consommation de gaz : plus demandée sur cette page, seulement par le
-        // parcours des informations manquantes si le calcul en a besoin
-        gasKwh: declared.includes("gasUsage") ? gasKwh : null,
         meters: { electricity: electricityMeter, gas: gasMeter },
       };
 
       // Offres calculées ici, avec les réponses qui vont être enregistrées :
       // la page des offres les affiche directement, sans nouveau calcul
-      const requests = buildRequests({ ...data, ...patch }, null);
+      const requests = buildRequests({ ...data, ...patch });
       const results = await Promise.all(requests.map(simulateOffers));
 
       // Information manquante (compteur sans puissance, sans consommation…) :
@@ -906,8 +902,6 @@ export default function Housing() {
           onPower={setPower}
           tariffOption={tariffOption}
           onTariffOption={setTariffOption}
-          gasKwh={gasKwh}
-          onGasKwh={setGasKwh}
           address={form.address}
           onAddress={handleAddressChange}
           next="/offres"
