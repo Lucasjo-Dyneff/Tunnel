@@ -68,4 +68,58 @@ export class HaugazelClient {
     }
     return content;
   }
+
+  /**
+   * Appel libre d'un service Haugazel (création de client / contrat, mise à
+   * jour du statut, génération de documents…). Retourne le corps brut : XML,
+   * ou PDF pour document/v1/generateDocument. Refus de Haugazel →
+   * HaugazelRequestError ; Haugazel injoignable → 502.
+   */
+  async call(
+    method: 'POST' | 'PUT',
+    path: string,
+    body: string,
+  ): Promise<Buffer> {
+    const url = new URL(path, this.baseUrl);
+    let response: Response;
+    try {
+      response = await fetch(url, {
+        method,
+        headers: {
+          Authorization: this.authorization,
+          'Content-Type': 'application/xml; charset=utf-8',
+        },
+        body,
+        signal: AbortSignal.timeout(TIMEOUT_MS * 3),
+      });
+    } catch (error) {
+      this.logger.error(`Injoignable : ${url} (${String(error)})`);
+      throw new BadGatewayException('Haugazel est injoignable');
+    }
+
+    const content = Buffer.from(await response.arrayBuffer());
+    if (!response.ok) {
+      // Les déclarations xmlns de Haugazel occupent à elles seules les 500
+      // premiers caractères : on les retire pour garder le message d'erreur
+      const detail = content
+        .toString('utf8')
+        .replace(/\s+xmlns(:\w+)?="[^"]*"/g, '')
+        .replace(/\s+/g, ' ')
+        .slice(0, 1000);
+      this.logger.error(`${method} ${path} refusé (${response.status}) : ${detail}`);
+      throw new HaugazelRequestError(response.status, path);
+    }
+    return content;
+  }
+}
+
+/** Requête refusée par Haugazel (hors simulation) */
+export class HaugazelRequestError extends Error {
+  constructor(
+    readonly status: number,
+    readonly path: string,
+  ) {
+    super(`Haugazel a refusé ${path} (${status})`);
+    this.name = 'HaugazelRequestError';
+  }
 }
