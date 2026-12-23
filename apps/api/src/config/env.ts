@@ -43,6 +43,20 @@ export const envSchema = z.object({
   // contrat n'est créé par offre. À désactiver (false) une fois la
   // configuration des remises corrigée dans Haugazel.
   OFFER_PROBE_ENABLED: z.stringbool().default(true),
+  // Documents générés pour tester une offre, séparés par des virgules
+  // (DEVIS, CPV, CGV, SEPA). Un seul suffit, celui qui reprend les données de
+  // l'offre (produit, prix, remise) : les autres ne dépendent pas de l'offre.
+  // Plusieurs documents sont générés en parallèle.
+  OFFER_PROBE_DOCUMENTS: z
+    .string()
+    .default('CPV')
+    .transform((value) =>
+      value
+        .split(',')
+        .map((type) => type.trim().toUpperCase())
+        .filter(Boolean),
+    )
+    .pipe(z.array(z.enum(['DEVIS', 'CPV', 'CGV', 'SEPA'])).min(1)),
   // N° d'un contrat de test existant par énergie (créé à la main ou lors d'un
   // premier démarrage : voir les logs « OfferProbe »). Sans lui, un contrat de
   // test est créé au démarrage de l'API, une seule fois par énergie.

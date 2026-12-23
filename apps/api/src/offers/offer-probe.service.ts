@@ -8,7 +8,7 @@ import {
   buildCreateCustomerRequest,
   buildGenerateDocumentRequest,
   buildUpdateContractOfferRequest,
-  CONTRACT_DOCUMENTS,
+  type ContractDocument,
 } from '../contracts/haugazel/contract-requests.js';
 import {
   parseCreatedContract,
@@ -57,8 +57,13 @@ type Verdict = 'signable' | 'refused' | 'inconclusive';
  * Aucun contrat n'est créé par offre : un seul contrat de test par énergie
  * (OFFER_PROBE_CONTRACT_ELEC / _GAS, sinon créé une fois au premier besoin) est
  * mis à jour avec le produit de l'offre, comme le fait le tunnel Symfony quand
- * le client change d'offre, puis ses documents sont générés. Le contrat étant
- * partagé, les tests d'une même énergie se font l'un après l'autre.
+ * le client change d'offre, puis un document est généré (OFFER_PROBE_DOCUMENTS,
+ * CPV par défaut). Le contrat étant partagé, les tests d'une même énergie se
+ * font l'un après l'autre.
+ *
+ * Un seul document suffit : les données du client, du compteur et de la banque
+ * sont identiques pour toutes les offres du contrat de test ; seuls le produit,
+ * les prix et la remise changent, et le document qui les reprend les exerce.
  *
  * Résultat gardé 24 h par offre. Le test ne dépend que de l'offre, pas du
  * logement du client.
@@ -141,21 +146,31 @@ export class OfferProbeService {
       return false;
     }
 
-    // 2. Documents du contrat, comme à la signature
+    // 2. Document(s) du contrat : un seul suffit par défaut (le plus chargé en
+    // données de l'offre), plusieurs sont générés en parallèle
+    const documents = this.config.get('OFFER_PROBE_DOCUMENTS', { infer: true });
+    const failed: { type?: ContractDocument } = {};
     try {
-      for (const type of CONTRACT_DOCUMENTS) {
-        await this.haugazel.call(
-          'POST',
-          'document/v1/generateDocument',
-          buildGenerateDocumentRequest(contractNumber, type),
-        );
-      }
+      await Promise.all(
+        documents.map((type) =>
+          this.haugazel
+            .call(
+              'POST',
+              'document/v1/generateDocument',
+              buildGenerateDocumentRequest(contractNumber, type),
+            )
+            .catch((error: unknown) => {
+              failed.type ??= type;
+              throw error;
+            }),
+        ),
+      );
       this.remember(key, 'signable');
       return true;
     } catch (error) {
       const refused = error instanceof HaugazelRequestError;
       this.logger.warn(
-        `Offre ${code} masquée : ${refused ? 'documents refusés par Haugazel' : 'test impossible'} (${String(error)})`,
+        `Offre ${code} masquée : ${refused ? `document ${failed.type} refusé par Haugazel` : 'test impossible'} (${String(error)})`,
       );
       if (refused) this.remember(key, 'refused');
       return false;

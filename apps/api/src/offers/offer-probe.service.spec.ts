@@ -45,9 +45,11 @@ function setup(
         ? settings[key]
         : key === 'OFFER_PROBE_ENABLED'
           ? true
-          : key.startsWith('OFFER_PROBE_CONTRACT')
-            ? undefined
-            : 'X',
+          : key === 'OFFER_PROBE_DOCUMENTS'
+            ? ['CPV']
+            : key.startsWith('OFFER_PROBE_CONTRACT')
+              ? undefined
+              : 'X',
   };
   const service = new OfferProbeService(
     haugazel as unknown as HaugazelClient,
@@ -67,7 +69,7 @@ const paths = (haugazel: { call: { mock: { calls: unknown[][] } } }) =>
   haugazel.call.mock.calls.map(([method, path]) => `${String(method)} ${String(path)}`);
 
 describe('OfferProbeService', () => {
-  it('crée le contrat de test une fois, change son produit puis génère les 4 documents', async () => {
+  it('crée le contrat de test une fois, change son produit puis génère un seul document (CPV)', async () => {
     const { service, haugazel } = setup(healthy);
 
     expect(await service.isSignable(input())).toBe(true);
@@ -77,10 +79,9 @@ describe('OfferProbeService', () => {
       'POST contracts/v1/createContracts',
       'PUT contracts/v1/updateContracts',
       'POST document/v1/generateDocument',
-      'POST document/v1/generateDocument',
-      'POST document/v1/generateDocument',
-      'POST document/v1/generateDocument',
     ]);
+    const document = haugazel.call.mock.calls.find(([, p]) => p === 'document/v1/generateDocument');
+    expect(document?.[2]).toContain('>CPV<');
     const update = haugazel.call.mock.calls.find(([, p]) => p === 'contracts/v1/updateContracts');
     expect(update?.[2]).toContain('<v1:productCode>E-TEST</v1:productCode>');
     expect(update?.[2]).toContain('CT-SONDE');
@@ -127,6 +128,21 @@ describe('OfferProbeService', () => {
     expect(haugazel.call.mock.calls.length).toBe(calls);
   });
 
+  it('génère en parallèle les documents configurés et refuse l\'offre si l\'un échoue', async () => {
+    const { service, haugazel } = setup(
+      async (method, path, body) => {
+        if (path.includes('generateDocument') && body.includes('>SEPA<')) {
+          throw new HaugazelRequestError(400, path);
+        }
+        return healthy(method, path, body);
+      },
+      { OFFER_PROBE_DOCUMENTS: ['CPV', 'SEPA'] },
+    );
+
+    expect(await service.isSignable(input())).toBe(false);
+    expect(paths(haugazel).filter((p) => p.endsWith('generateDocument'))).toHaveLength(2);
+  });
+
   it('un seul test pour des demandes simultanées de la même offre', async () => {
     const { service, haugazel } = setup(healthy);
 
@@ -142,9 +158,7 @@ describe('OfferProbeService', () => {
         order.push(`début ${/<v1:productCode>(.*?)</.exec(body)?.[1]}`);
         await new Promise((resolve) => setTimeout(resolve, 5));
       }
-      if (path.includes('generateDocument') && body.includes('>SEPA<')) {
-        order.push('fin');
-      }
+      if (path.includes('generateDocument')) order.push('fin');
       return healthy(method, path, body);
     });
 
