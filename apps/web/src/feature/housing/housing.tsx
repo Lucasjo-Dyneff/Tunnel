@@ -34,9 +34,9 @@ import StepSubmit from "@/component/stepSubmit/stepSubmit";
 import Bubble from "@/component/bubble/bubble";
 import Modal from "@/component/modal/modal";
 import MeterFound from "@/component/meterFound/meterFound";
-import GasUsageChoice from "@/component/gasUsageChoice/gasUsageChoice";
 import PowerSimulation from "./powerSimulation/powerSimulation";
 import OffersLoading from "./offersLoading/offersLoading";
+import OffersError from "./offersError/offersError";
 import MissingInfo from "./missingInfo/missingInfo";
 import { buildRequests } from "@/feature/offer/offer.requests";
 import { POWER_STEPS } from "./powerSimulation/powerSimulation.calc";
@@ -49,6 +49,7 @@ import {
   checkMeter,
   findMeterAddress,
   getContentBlock,
+  getMeterHousing,
   getMeterDetails,
   simulateOffers,
   type MeterCheck,
@@ -91,6 +92,8 @@ export default function Housing() {
   const [gasKwh, setGasKwh] = useState<number | null>(data.gasKwh ?? null);
   const [powerSimulationOpen, setPowerSimulationOpen] = useState(false);
   const [loadingOffers, setLoadingOffers] = useState(false);
+  // Modale d'erreur : aucune offre disponible pour le logement
+  const [noOfferOpen, setNoOfferOpen] = useState(false);
   // Parcours des informations manquantes au calcul des prix
   const [missingOpen, setMissingOpen] = useState(false);
   const [missingList, setMissingList] = useState<MissingOfferInfo[]>([]);
@@ -132,9 +135,6 @@ export default function Housing() {
   // compteur (Energycom). Le client ne les déclare qu'en cas d'emménagement.
   const declaresUsage = situation === "movedIn";
   const needsPower = needsPdl && declaresUsage;
-  // Emménagement : la consommation de gaz est déclarée par le client (le
-  // relevé du compteur, s'il existe, reste prioritaire côté API)
-  const needsGasUsage = needsPce && declaresUsage;
   // Emménagement : le compteur électrique n'est pas interrogé, la commune du
   // logement est demandée en plus du n° de PDL
   const needsMovedInAddress =
@@ -154,6 +154,10 @@ export default function Housing() {
   );
   // Compteurs déjà demandés, pour n'interroger qu'une fois chaque numéro
   const requestedMeters = useRef(new Set<string>());
+  // Adresse du logement de chaque compteur trouvé, au format de l'API adresse
+  const [meterHousings, setMeterHousings] = useState<
+    Record<string, Address | null>
+  >({});
 
   const metersToCheck = checksMeters
     ? [
@@ -178,9 +182,29 @@ export default function Housing() {
         // Vérification impossible : un nouvel essai reste possible plus tard
         if (result === null) requestedMeters.current.delete(key);
         setMeterChecks((prev) => ({ ...prev, [key]: result }));
+        // Compteur trouvé : on récupère l'adresse du logement
+        if (result?.status === "found") {
+          void getMeterHousing(meterEnergy, meterNumber).then((housing) =>
+            setMeterHousings((prev) => ({ ...prev, [key]: housing })),
+          );
+        }
       });
     }
   }, [metersToCheckKey]);
+
+  // Électricité d'abord (metersToCheck est dans cet ordre)
+  const meterHousing =
+    metersToCheck.map((key) => meterHousings[key]).find(Boolean) ?? null;
+
+  // Dès qu'un compteur est trouvé, son adresse est enregistrée dans les
+  // données persistantes (sans attendre la validation de la page)
+  useEffect(() => {
+    if (meterHousing && meterHousing.id !== data.address?.id) {
+      update({ address: meterHousing });
+    }
+    // update change à chaque rendu : seule la nouvelle adresse relance l'effet
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [meterHousing?.id]);
 
   /** État affiché sous le champ PDL / PCE */
   const meterField = (
@@ -281,6 +305,18 @@ export default function Housing() {
         ? await findMeterAddress(meterAddress)
         : null;
 
+      // Puissance (kVA) et option : celles du compteur quand il les donne
+      // (changement de fournisseur), sinon celles déclarées par le client.
+      // Enregistrées dans les données persistantes, comme les offres qui
+      // en sont calculées.
+      const declaresPower = needsPower || declared.includes("power");
+      const meterOption =
+        electricityMeter?.option === "BASE"
+          ? "base"
+          : electricityMeter?.option === "HPHC"
+            ? "hphc"
+            : null;
+
       const patch: Partial<PersistentData> = {
         firstName: form.firstName,
         lastName: form.lastName,
@@ -293,10 +329,11 @@ export default function Housing() {
         situation,
         consumption: estimate,
         energy,
-        power: needsPower || declared.includes("power") ? power : null,
-        tariffOption:
-          needsPower || declared.includes("power") ? tariffOption : null,
-        gasKwh: needsGasUsage || declared.includes("gasUsage") ? gasKwh : null,
+        power: electricityMeter?.power ?? (declaresPower ? power : null),
+        tariffOption: meterOption ?? (declaresPower ? tariffOption : null),
+        // Consommation de gaz : plus demandée sur cette page, seulement par le
+        // parcours des informations manquantes si le calcul en a besoin
+        gasKwh: declared.includes("gasUsage") ? gasKwh : null,
         meters: { electricity: electricityMeter, gas: gasMeter },
       };
 
@@ -326,6 +363,19 @@ export default function Housing() {
         setMissingList(missing);
         setMissingRun((run) => run + 1);
         setMissingOpen(true);
+        return false;
+      }
+
+      // Aucune offre pour ce logement (commune non desservie ou offres toutes
+      // écartées) : on reste sur la page et on prévient le client
+      const noOffer = results.every(
+        (result) =>
+          result?.status === "no_simulation_zone" ||
+          (result?.status === "ok" && result.offers.length === 0),
+      );
+      if (noOffer) {
+        setLoadingOffers(false);
+        setNoOfferOpen(true);
         return false;
       }
 
@@ -386,20 +436,6 @@ export default function Housing() {
 
     fetch();
   }, []);
-
-  // Usage du gaz : avant l'estimation de la consommation (sous la puissance
-  // souscrite pour « Les deux »)
-  const gasUsage = (
-    <>
-      <h2 className="dyneff-h4 app-housing-main-step-gas">
-        Votre usage du gaz
-      </h2>
-      <p className="dyneff-p-xs app-housing-main-step-p">
-        Il permet d&apos;estimer votre consommation annuelle.
-      </p>
-      <GasUsageChoice value={gasKwh} onChange={setGasKwh} />
-    </>
-  );
 
   return (
     <div className="app-housing">
@@ -544,8 +580,6 @@ export default function Housing() {
               </p>
             </>
           )}
-
-          {needsGasUsage && gasUsage}
 
           {energy !== null && (
             <>
@@ -728,7 +762,6 @@ export default function Housing() {
                 situation === null ||
                 estimate === null ||
                 (needsPower && (power === null || tariffOption === null)) ||
-                (needsGasUsage && gasKwh === null) ||
                 (needsAddress && form.address === null) ||
                 !(form.firstName.length > 0) ||
                 !(form.lastName.length > 0) ||
@@ -844,8 +877,21 @@ export default function Housing() {
         open={loadingOffers}
         title="Calcul de vos prix"
         dismissible={false}
+        square
       >
         <OffersLoading checksMeters={checksMeters} />
+      </Modal>
+
+      <Modal
+        open={noOfferOpen}
+        onClose={() => setNoOfferOpen(false)}
+        title="Aucune offre disponible"
+        square
+      >
+        <OffersError
+          title="Aucune offre n'est disponible"
+          text="Nous n'avons aucune offre à vous proposer pour votre logement pour le moment. Vérifiez les informations saisies (adresse, numéro de compteur) ou contactez-nous : un conseiller vous aidera."
+        />
       </Modal>
 
       <Modal
